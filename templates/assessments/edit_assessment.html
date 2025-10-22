@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Assessment - {{ assessment.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-edit"></i>
+                        Edit Assessment: {{ assessment.title }}
+                    </h3>
+                    <div class="card-tools">
+                        <a href="{% url 'assessments:view_assessment' assessment.id %}" class="btn btn-info btn-sm">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a href="{% url 'executive:manage_assessments' %}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    <label for="title">Assessment Title *</label>
+                                    <input type="text" class="form-control" id="title" name="title" value="{{ assessment.title }}" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="description">Description *</label>
+                                    <textarea class="form-control" id="description" name="description" rows="4" required>{{ assessment.description }}</textarea>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="assessment_type">Assessment Type *</label>
+                                            <select class="form-control" id="assessment_type" name="assessment_type" required>
+                                                {% for value, label in assessment_types %}
+                                                <option value="{{ value }}" {% if assessment.assessment_type == value %}selected{% endif %}>{{ label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="category">Category *</label>
+                                            <select class="form-control" id="category" name="category" required>
+                                                {% for category in categories %}
+                                                <option value="{{ category.id }}" {% if assessment.category.id == category.id %}selected{% endif %}>{{ category.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="difficulty">Difficulty Level *</label>
+                                            <select class="form-control" id="difficulty" name="difficulty" required>
+                                                {% for value, label in difficulty_levels %}
+                                                <option value="{{ value }}" {% if assessment.difficulty == value %}selected{% endif %}>{{ label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="duration_minutes">Duration (minutes) *</label>
+                                            <input type="number" class="form-control" id="duration_minutes" name="duration_minutes" min="1" value="{{ assessment.duration_minutes }}" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="max_attempts">Maximum Attempts *</label>
+                                            <input type="number" class="form-control" id="max_attempts" name="max_attempts" min="1" value="{{ assessment.max_attempts }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="passing_score">Passing Score (%) *</label>
+                                            <input type="number" class="form-control" id="passing_score" name="passing_score" min="0" max="100" value="{{ assessment.passing_score }}" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" id="is_active" name="is_active" {% if assessment.is_active %}checked{% endif %}>
+                                        <label class="form-check-label" for="is_active">
+                                            Active (visible to students)
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <!-- External Assessment Section -->
+                                <div class="card mt-3">
+                                    <div class="card-header">
+                                        <h5><i class="fas fa-external-link-alt"></i> External Assessment (Optional)</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-group">
+                                            <div class="form-check">
+                                                <input type="checkbox" class="form-check-input" id="is_external" name="is_external" {% if assessment.is_external %}checked{% endif %}>
+                                                <label class="form-check-label" for="is_external">
+                                                    This is an external assessment (hosted on external website)
+                                                </label>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-group" id="external_link_group" {% if not assessment.is_external %}style="display: none;"{% endif %}>
+                                            <label for="external_link">External Assessment Link</label>
+                                            <input type="url" class="form-control" id="external_link" name="external_link" 
+                                                   value="{{ assessment.external_link|default:'' }}"
+                                                   placeholder="https://example.com/assessment">
+                                            <small class="form-text text-muted">
+                                                Enter the full URL where students can access this assessment
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>Assessment Info</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p><strong>Created:</strong> {{ assessment.created_at|date:"M d, Y" }}</p>
+                                        <p><strong>Created By:</strong> {{ assessment.created_by.get_full_name|default:assessment.created_by.username }}</p>
+                                        <p><strong>Last Updated:</strong> {{ assessment.updated_at|date:"M d, Y H:i" }}</p>
+                                        <p><strong>Questions:</strong> {{ assessment.questions.count }}</p>
+                                        <p><strong>Total Attempts:</strong> {{ assessment.attempts.count }}</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="card mt-3">
+                                    <div class="card-header">
+                                        <h5>Quick Actions</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <a href="#" class="btn btn-primary btn-sm btn-block" onclick="alert('Add questions functionality not implemented yet')">
+                                            <i class="fas fa-plus"></i> Add Questions
+                                        </a>
+                                        <a href="{% url 'assessments:assessment_analytics' assessment.id %}" class="btn btn-info btn-sm btn-block">
+                                            <i class="fas fa-chart-bar"></i> View Analytics
+                                        </a>
+                                        <button type="button" class="btn btn-warning btn-sm btn-block" onclick="toggleStatus({{ assessment.id }}, {{ assessment.is_active|yesno:'false,true' }})">
+                                            <i class="fas fa-{% if assessment.is_active %}pause{% else %}play{% endif %}"></i>
+                                            {% if assessment.is_active %}Deactivate{% else %}Activate{% endif %}
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="card mt-3">
+                                    <div class="card-header">
+                                        <h5>Warning</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="alert alert-warning">
+                                            <small>
+                                                <i class="fas fa-exclamation-triangle"></i>
+                                                Changing assessment settings may affect ongoing attempts.
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Assessment
+                            </button>
+                            <a href="{% url 'assessments:view_assessment' assessment.id %}" class="btn btn-info ml-2">
+                                <i class="fas fa-eye"></i> Preview
+                            </a>
+                            <a href="{% url 'executive:manage_assessments' %}" class="btn btn-secondary ml-2">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleStatus(assessmentId, isActive) {
+    const action = isActive ? 'deactivate' : 'activate';
+    const message = `Are you sure you want to ${action} this assessment?`;
+    
+    if (confirm(message)) {
+        $.ajax({
+            url: '{% url "assessments:toggle_assessment_status" %}',
+            method: 'POST',
+            data: {
+                'assessment_id': assessmentId,
+                'csrfmiddlewaretoken': $('[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(response) {
+                if (response.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + response.message);
+                }
+            },
+            error: function() {
+                alert('An error occurred while updating the assessment status.');
+            }
+        });
+    }
+}
+
+$(document).ready(function() {
+    // Toggle external link field
+    $('#is_external').change(function() {
+        if ($(this).is(':checked')) {
+            $('#external_link_group').slideDown();
+            $('#external_link').attr('required', true);
+        } else {
+            $('#external_link_group').slideUp();
+            $('#external_link').attr('required', false);
+            $('#external_link').val('');
+        }
+    });
+    
+    // Form validation
+    $('form').on('submit', function(e) {
+        const title = $('#title').val().trim();
+        const description = $('#description').val().trim();
+        const duration = parseInt($('#duration_minutes').val());
+        const isExternal = $('#is_external').is(':checked');
+        const externalLink = $('#external_link').val().trim();
+        
+        if (!title) {
+            alert('Please enter an assessment title.');
+            e.preventDefault();
+            return false;
+        }
+        
+        if (!description) {
+            alert('Please enter a description.');
+            e.preventDefault();
+            return false;
+        }
+        
+        if (duration < 1) {
+            alert('Duration must be at least 1 minute.');
+            e.preventDefault();
+            return false;
+        }
+        
+        if (isExternal && !externalLink) {
+            alert('Please enter an external assessment link.');
+            e.preventDefault();
+            return false;
+        }
+        
+        if (isExternal && externalLink && !isValidUrl(externalLink)) {
+            alert('Please enter a valid URL for the external assessment link.');
+            e.preventDefault();
+            return false;
+        }
+    });
+    
+    // URL validation function
+    function isValidUrl(string) {
+        try {
+            new URL(string);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+});
+</script>
+{% endblock %}

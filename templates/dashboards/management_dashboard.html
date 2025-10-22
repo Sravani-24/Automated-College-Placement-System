@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Placement Analytics</h3>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Students</div><div class="h3">{{ total_students }}</div></div></div></div>
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Companies</div><div class="h3">{{ total_companies }}</div></div></div></div>
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Placed</div><div class="h3">{{ placed }}</div></div></div></div>
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Unplaced</div><div class="h3">{{ unplaced }}</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6"><div class="card"><div class="card-body"><h6>Placed vs Unplaced</h6><canvas id="placedPie"></canvas></div></div></div>
+  <div class="col-md-6"><div class="card"><div class="card-body"><h6>Department-wise Placements</h6><canvas id="deptBar"></canvas></div></div></div>
+</div>
+
+<div class="row g-3 mt-2">
+  <div class="col-md-6"><div class="card"><div class="card-body"><h6>Offers per Department</h6><canvas id="offersDept"></canvas></div></div></div>
+  <div class="col-md-6"><div class="card"><div class="card-body"><h6>Salary Distribution (LPA)</h6><canvas id="salaryHist"></canvas></div></div></div>
+</div>
+
+<div class="row g-3 mt-2">
+  <div class="col-md-6"><div class="card"><div class="card-body"><h6>Top Recruiting Companies</h6><canvas id="companyHires"></canvas></div></div></div>
+  <div class="col-md-6"><div class="card"><div class="card-body"><h6>Job Role Distribution</h6><canvas id="roleDonut"></canvas></div></div></div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const placedPie = new Chart(document.getElementById('placedPie'), {
+    type: 'pie', data: {labels: ['Placed','Unplaced'], datasets: [{data: [{{ placed }}, {{ unplaced }}], backgroundColor: ['#18bc9c','#e74c3c']}]} });
+
+  const deptData = {{ dept_perf|safe }};
+  new Chart(document.getElementById('deptBar'), {type: 'bar', data: {labels: deptData.map(d=>d.dept), datasets: [{label:'Placed', data: deptData.map(d=>d.placed), backgroundColor:'#3498db'}] }, options:{scales:{y:{beginAtZero:true}}}});
+
+  const offers = {{ offers_per_dept|safe }};
+  new Chart(document.getElementById('offersDept'), {type:'bar', data:{labels: offers.map(o=>o.student__dept), datasets:[{label:'Offers', data: offers.map(o=>o.offers), backgroundColor:'#9b59b6'}]}, options:{scales:{y:{beginAtZero:true}}}});
+
+  const dist = {{ salary_distribution|safe }};
+  new Chart(document.getElementById('salaryHist'), {type:'bar', data:{labels: dist.map(x=>x.range), datasets:[{label:'Count', data: dist.map(x=>x.count), backgroundColor:'#f39c12'}]}, options:{scales:{y:{beginAtZero:true}}}});
+
+  const comp = {{ company_hires|safe }};
+  new Chart(document.getElementById('companyHires'), {type:'bar', data:{labels: comp.map(c=>c.company__name), datasets:[{label:'Hires', data: comp.map(c=>c.hired), backgroundColor:'#2ecc71'}]}, options:{indexAxis:'y', scales:{x:{beginAtZero:true}}}});
+
+  const roles = {{ role_counts|safe }};
+  new Chart(document.getElementById('roleDonut'), {type:'doughnut', data:{labels: roles.map(r=>r.job_role), datasets:[{data: roles.map(r=>r.num), backgroundColor:['#1abc9c','#2ecc71','#3498db','#9b59b6','#f1c40f','#e67e22','#e74c3c','#34495e','#95a5a6','#7f8c8d']} ]}});
+</script>
+{% endblock %}

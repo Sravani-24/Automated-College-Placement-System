@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ room.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-container {
+        height: 70vh;
+        display: flex;
+        flex-direction: column;
+    }
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1rem;
+        background-color: #f8f9fa;
+    }
+    .message {
+        margin-bottom: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 1rem;
+        max-width: 70%;
+    }
+    .message.sent {
+        background-color: #007bff;
+        color: white;
+        margin-left: auto;
+    }
+    .message.received {
+        background-color: white;
+        border: 1px solid #dee2e6;
+    }
+    .message-input {
+        border-top: 1px solid #dee2e6;
+        padding: 1rem;
+        background-color: white;
+    }
+    .typing-indicator {
+        font-style: italic;
+        color: #6c757d;
+        font-size: 0.9em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2><i class="fas fa-comments"></i> {{ room.name }}</h2>
+                <a href="{% url 'chat:chat_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Chats
+                </a>
+            </div>
+            
+            <div class="card chat-container">
+                <div class="chat-messages" id="chat-messages">
+                    {% for message in messages %}
+                    <div class="message {% if message.sender == request.user %}sent{% else %}received{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ message.sender.username }}</strong>
+                                <div>{{ message.content }}</div>
+                            </div>
+                            <small class="text-muted">{{ message.created_at|time }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="typing-indicator" id="typing-indicator" style="display: none;">
+                    <span id="typing-text"></span>
+                </div>
+                
+                <div class="message-input">
+                    <form id="message-form">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="message-input" 
+                                   placeholder="Type your message..." autocomplete="off">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const roomId = {{ room.id }};
+    const currentUser = '{{ request.user.username }}';
+    
+    // WebSocket connection
+    const chatSocket = new WebSocket(
+        'ws://' + window.location.host + '/ws/chat/' + roomId + '/'
+    );
+    
+    chatSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        
+        if (data.type === 'chat_message') {
+            addMessage(data.message, data.sender, data.timestamp);
+        } else if (data.type === 'typing') {
+            showTypingIndicator(data.user, data.is_typing);
+        }
+    };
+    
+    chatSocket.onclose = function(e) {
+        console.error('Chat socket closed unexpectedly');
+    };
+    
+    // Send message
+    document.querySelector('#message-form').onsubmit = function(e) {
+        e.preventDefault();
+        const messageInput = document.querySelector('#message-input');
+        const message = messageInput.value;
+        
+        if (message.trim()) {
+            chatSocket.send(JSON.stringify({
+                'type': 'chat_message',
+                'message': message,
+                'sender': currentUser,
+                'timestamp': new Date().toISOString()
+            }));
+            messageInput.value = '';
+        }
+    };
+    
+    // Typing indicator
+    let typingTimer;
+    document.querySelector('#message-input').onkeyup = function() {
+        chatSocket.send(JSON.stringify({
+            'type': 'typing',
+            'user': currentUser,
+            'is_typing': true
+        }));
+        
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => {
+            chatSocket.send(JSON.stringify({
+                'type': 'typing',
+                'user': currentUser,
+                'is_typing': false
+            }));
+        }, 1000);
+    };
+    
+    function addMessage(content, sender, timestamp) {
+        const messagesContainer = document.querySelector('#chat-messages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${sender === currentUser ? 'sent' : 'received'}`;
+        
+        const time = new Date(timestamp).toLocaleTimeString();
+        messageDiv.innerHTML = `
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <strong>${sender}</strong>
+                    <div>${content}</div>
+                </div>
+                <small class="text-muted">${time}</small>
+            </div>
+        `;
+        
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    
+    function showTypingIndicator(user, isTyping) {
+        const indicator = document.querySelector('#typing-indicator');
+        const text = document.querySelector('#typing-text');
+        
+        if (isTyping && user !== currentUser) {
+            text.textContent = `${user} is typing...`;
+            indicator.style.display = 'block';
+        } else {
+            indicator.style.display = 'none';
+        }
+    }
+    
+    // Auto-scroll to bottom
+    document.querySelector('#chat-messages').scrollTop = document.querySelector('#chat-messages').scrollHeight;
+</script>
+{% endblock %}
+
+
+
+
+
+

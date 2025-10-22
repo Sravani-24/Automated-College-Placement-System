@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}LinkedIn Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+    .linkedin-header {
+        background: linear-gradient(135deg, #0077b5 0%, #005885 100%);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+    }
+    
+    .profile-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid white;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .skill-tag {
+        display: inline-block;
+        background: #e3f2fd;
+        color: #1976d2;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        margin: 0.2rem;
+        font-size: 0.9rem;
+    }
+    
+    .experience-item, .education-item {
+        border-left: 3px solid #0077b5;
+        padding-left: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .sync-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .sync-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #28a745;
+    }
+    
+    .sync-indicator.outdated {
+        background: #ffc107;
+    }
+    
+    .sync-indicator.error {
+        background: #dc3545;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="linkedin-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1><i class="fab fa-linkedin"></i> LinkedIn Profile</h1>
+                <p class="mb-0">Manage your LinkedIn integration and sync data</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="sync-status">
+                    <div class="sync-indicator"></div>
+                    <span>Last synced: {{ linkedin_profile.last_synced|timesince }} ago</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Profile Overview -->
+    <div class="profile-card">
+        <div class="row align-items-center">
+            <div class="col-md-3 text-center">
+                {% if linkedin_profile.profile_picture_url %}
+                    <img src="{{ linkedin_profile.profile_picture_url }}" alt="Profile Picture" class="profile-avatar">
+                {% else %}
+                    <div class="profile-avatar bg-secondary d-flex align-items-center justify-content-center">
+                        <i class="fas fa-user fa-3x text-white"></i>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-md-6">
+                <h2>{{ linkedin_profile.first_name }} {{ linkedin_profile.last_name }}</h2>
+                <p class="text-muted mb-2">{{ linkedin_profile.headline }}</p>
+                <p class="text-muted mb-2">
+                    <i class="fas fa-map-marker-alt"></i> {{ linkedin_profile.location }}
+                </p>
+                <p class="text-muted mb-2">
+                    <i class="fas fa-industry"></i> {{ linkedin_profile.industry }}
+                </p>
+                {% if linkedin_profile.profile_url %}
+                <a href="https://linkedin.com/in/{{ linkedin_profile.profile_url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                    <i class="fab fa-linkedin"></i> View LinkedIn Profile
+                </a>
+                {% endif %}
+            </div>
+            <div class="col-md-3 text-end">
+                <button class="btn btn-primary mb-2" onclick="syncData()">
+                    <i class="fas fa-sync-alt"></i> Sync Data
+                </button>
+                <br>
+                <button class="btn btn-success" onclick="importToProfile()">
+                    <i class="fas fa-download"></i> Import to Profile
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Summary -->
+    {% if linkedin_profile.summary %}
+    <div class="profile-card">
+        <h4><i class="fas fa-user-circle"></i> Summary</h4>
+        <p>{{ linkedin_profile.summary }}</p>
+    </div>
+    {% endif %}
+    
+    <!-- Skills -->
+    {% if skills %}
+    <div class="profile-card">
+        <h4><i class="fas fa-tools"></i> Skills</h4>
+        <div class="skills-container">
+            {% for skill in skills %}
+            <span class="skill-tag">
+                {{ skill.skill_name }}
+                {% if skill.endorsements_count > 0 %}
+                <small>({{ skill.endorsements_count }})</small>
+                {% endif %}
+            </span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Experience -->
+    {% if experiences %}
+    <div class="profile-card">
+        <h4><i class="fas fa-briefcase"></i> Work Experience</h4>
+        {% for exp in experiences %}
+        <div class="experience-item">
+            <h5>{{ exp.position_title }}</h5>
+            <p class="text-muted mb-1">
+                <strong>{{ exp.company_name }}</strong>
+                {% if exp.location %} • {{ exp.location }}{% endif %}
+            </p>
+            <p class="text-muted mb-2">
+                {% if exp.start_date %}{{ exp.start_date|date:"M Y" }}{% endif %}
+                {% if exp.end_date %} - {{ exp.end_date|date:"M Y" }}{% elif exp.is_current %} - Present{% endif %}
+            </p>
+            {% if exp.description %}
+            <p>{{ exp.description }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Education -->
+    {% if educations %}
+    <div class="profile-card">
+        <h4><i class="fas fa-graduation-cap"></i> Education</h4>
+        {% for edu in educations %}
+        <div class="education-item">
+            <h5>{{ edu.school_name }}</h5>
+            <p class="text-muted mb-1">
+                {% if edu.degree %}{{ edu.degree }}{% endif %}
+                {% if edu.field_of_study %} in {{ edu.field_of_study }}{% endif %}
+            </p>
+            <p class="text-muted mb-2">
+                {% if edu.start_date %}{{ edu.start_date|date:"Y" }}{% endif %}
+                {% if edu.end_date %} - {{ edu.end_date|date:"Y" }}{% endif %}
+                {% if edu.grade %} • {{ edu.grade }}{% endif %}
+            </p>
+            {% if edu.description %}
+            <p>{{ edu.description }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Actions -->
+    <div class="profile-card">
+        <h4><i class="fas fa-cog"></i> Actions</h4>
+        <div class="row">
+            <div class="col-md-6">
+                <button class="btn btn-outline-primary w-100 mb-2" onclick="syncData()">
+                    <i class="fas fa-sync-alt"></i> Sync with LinkedIn
+                </button>
+            </div>
+            <div class="col-md-6">
+                <button class="btn btn-outline-success w-100 mb-2" onclick="importToProfile()">
+                    <i class="fas fa-download"></i> Import to Student Profile
+                </button>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <a href="{% url 'linkedin_integration:auth' %}" class="btn btn-outline-warning w-100 mb-2">
+                    <i class="fas fa-link"></i> Reconnect LinkedIn
+                </a>
+            </div>
+            <div class="col-md-6">
+                <button class="btn btn-outline-danger w-100 mb-2" onclick="disconnectLinkedIn()">
+                    <i class="fas fa-unlink"></i> Disconnect
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function syncData() {
+        fetch('/linkedin/sync/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showAlert('Data synced successfully!', 'success');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showAlert('Failed to sync data: ' + data.error, 'danger');
+            }
+        })
+        .catch(error => {
+            showAlert('Error syncing data: ' + error, 'danger');
+        });
+    }
+    
+    function importToProfile() {
+        if (confirm('This will update your student profile with LinkedIn data. Continue?')) {
+            fetch('/linkedin/import/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('Profile updated successfully!', 'success');
+                } else {
+                    showAlert('Failed to update profile: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showAlert('Error updating profile: ' + error, 'danger');
+            });
+        }
+    }
+    
+    function disconnectLinkedIn() {
+        if (confirm('Are you sure you want to disconnect your LinkedIn account? This will remove all LinkedIn data.')) {
+            // Implement disconnect functionality
+            showAlert('Disconnect functionality will be implemented', 'info');
+        }
+    }
+    
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.querySelector('.container').insertBefore(alertDiv, document.querySelector('.container').firstChild);
+        
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 5000);
+    }
+</script>
+{% endblock %}
+
+
+
+
+
+

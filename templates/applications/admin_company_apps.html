@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Applicants - {{ company.name }} ({{ company.job_role }})</h3>
+<table class="table table-striped">
+  <thead><tr><th>Student</th><th>Roll</th><th>Email</th><th>Status</th><th>Interview</th><th>Applied</th></tr></thead>
+  <tbody>
+    {% for a in applications %}
+    <tr>
+      <td>{{ a.student.name }}</td>
+      <td>{{ a.student.roll_no }}</td>
+      <td>{{ a.student.email }}</td>
+      <td>{{ a.get_status_display }}</td>
+      <td>{% if a.interview_datetime %}{{ a.interview_datetime }}{% else %}-{% endif %}</td>
+      <td>{{ a.applied_at }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="text-muted">No applicants.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<a class="btn btn-link" href="/applications/">Back to companies</a>
+{% endblock %}

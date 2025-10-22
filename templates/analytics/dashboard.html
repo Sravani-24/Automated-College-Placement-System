@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Analytics Dashboard{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css" rel="stylesheet">
+<style>
+    .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .stat-card h3 {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin: 0;
+    }
+    .stat-card p {
+        margin: 5px 0 0 0;
+        opacity: 0.9;
+    }
+    .chart-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .export-buttons {
+        margin-bottom: 20px;
+    }
+    .export-buttons .btn {
+        margin-right: 10px;
+    }
+    .trend-indicator {
+        font-size: 0.9rem;
+        margin-left: 10px;
+    }
+    .trend-up { color: #28a745; }
+    .trend-down { color: #dc3545; }
+    .trend-neutral { color: #6c757d; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">Analytics Dashboard</h1>
+            
+            <!-- Export Buttons -->
+            <div class="export-buttons">
+                <a href="{% url 'analytics:export' 'pdf' %}?type=placement_summary" class="btn btn-danger">
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </a>
+                <a href="{% url 'analytics:export' 'excel' %}?type=placement_summary" class="btn btn-success">
+                    <i class="fas fa-file-excel"></i> Export Excel
+                </a>
+                <a href="{% url 'analytics:export' 'csv' %}?type=placement_summary" class="btn btn-info">
+                    <i class="fas fa-file-csv"></i> Export CSV
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Statistics -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h3>{{ total_students }}</h3>
+                <p>Total Students</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h3>{{ placed_students }}</h3>
+                <p>Placed Students</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h3>{{ placement_percentage }}%</h3>
+                <p>Placement Rate</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h3>{{ total_companies }}</h3>
+                <p>Partner Companies</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row">
+        <!-- Department Performance Chart -->
+        <div class="col-md-6">
+            <div class="chart-container">
+                <h4>Department-wise Placement Performance</h4>
+                <canvas id="departmentChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+        
+        <!-- Monthly Trends Chart -->
+        <div class="col-md-6">
+            <div class="chart-container">
+                <h4>Monthly Placement Trends</h4>
+                <canvas id="trendsChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Company Performance and Skill Analysis -->
+    <div class="row">
+        <!-- Company Hiring Chart -->
+        <div class="col-md-8">
+            <div class="chart-container">
+                <h4>Top Hiring Companies</h4>
+                <canvas id="companyChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+        
+        <!-- Skill Demand -->
+        <div class="col-md-4">
+            <div class="chart-container">
+                <h4>Trending Skills</h4>
+                <div class="skill-list">
+                    {% for skill in skill_demand %}
+                    <div class="skill-item d-flex justify-content-between align-items-center mb-2">
+                        <span>{{ skill.skill_name|title }}</span>
+                        <span class="badge badge-primary">{{ skill.demand_count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Tables -->
+    <div class="row">
+        <!-- Department Performance Table -->
+        <div class="col-md-6">
+            <div class="chart-container">
+                <h4>Department Performance Details</h4>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Department</th>
+                                <th>Total</th>
+                                <th>Placed</th>
+                                <th>Rate</th>
+                                <th>Avg CGPA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for dept in dept_performance %}
+                            <tr>
+                                <td>{{ dept.dept }}</td>
+                                <td>{{ dept.total }}</td>
+                                <td>{{ dept.placed }}</td>
+                                <td>
+                                    {% if dept.total > 0 %}
+                                        {{ dept.placed|floatformat:0|add:0|div:dept.total|floatformat:0|add:0|mul:100|floatformat:1 }}%
+                                    {% else %}
+                                        0%
+                                    {% endif %}
+                                </td>
+                                <td>{{ dept.avg_cgpa|floatformat:2 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Company Performance Table -->
+        <div class="col-md-6">
+            <div class="chart-container">
+                <h4>Company Hiring Performance</h4>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Hired</th>
+                                <th>Avg Package</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for company in company_hiring %}
+                            <tr>
+                                <td>{{ company.company__name }}</td>
+                                <td>{{ company.hired }}</td>
+                                <td>₹{{ company.avg_package|floatformat:2 }}L</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+// Department Performance Chart
+const deptCtx = document.getElementById('departmentChart').getContext('2d');
+const deptData = {{ dept_performance|safe }};
+new Chart(deptCtx, {
+    type: 'bar',
+    data: {
+        labels: deptData.map(d => d.dept),
+        datasets: [{
+            label: 'Total Students',
+            data: deptData.map(d => d.total),
+            backgroundColor: 'rgba(54, 162, 235, 0.6)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1
+        }, {
+            label: 'Placed Students',
+            data: deptData.map(d => d.placed),
+            backgroundColor: 'rgba(75, 192, 192, 0.6)',
+            borderColor: 'rgba(75, 192, 192, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Monthly Trends Chart
+const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+const trendsData = {{ monthly_trends|safe }};
+new Chart(trendsCtx, {
+    type: 'line',
+    data: {
+        labels: trendsData.map(t => t.month),
+        datasets: [{
+            label: 'Placements',
+            data: trendsData.map(t => t.placements),
+            borderColor: 'rgba(255, 99, 132, 1)',
+            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Company Chart
+const companyCtx = document.getElementById('companyChart').getContext('2d');
+const companyData = {{ company_hiring|safe }};
+new Chart(companyCtx, {
+    type: 'doughnut',
+    data: {
+        labels: companyData.map(c => c.company__name),
+        datasets: [{
+            data: companyData.map(c => c.hired),
+            backgroundColor: [
+                '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
+                '#FF9F40', '#FF6384', '#C9CBCF', '#4BC0C0', '#FF6384'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Auto-refresh data every 30 seconds
+setInterval(function() {
+    fetch('{% url "analytics:api" %}?type=overview')
+        .then(response => response.json())
+        .then(data => {
+            // Update key statistics
+            document.querySelector('.stat-card h3').textContent = data.total_students;
+            // Add more real-time updates as needed
+        });
+}, 30000);
+</script>
+{% endblock %}

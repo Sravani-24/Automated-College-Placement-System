@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Offer Letters</h3>
+<a class="btn btn-primary mb-3" href="/drives/offers/upload/">Upload Offer</a>
+<table class="table table-striped">
+  <thead><tr><th>Student</th><th>Roll</th><th>Company</th><th>Package</th><th>File</th><th>Uploaded</th></tr></thead>
+  <tbody>
+    {% for o in offers %}
+    <tr>
+      <td>{{ o.student_name }}</td>
+      <td>{{ o.student_roll }}</td>
+      <td>{{ o.company }}</td>
+      <td>{{ o.package }}</td>
+      <td><a href="{{ o.file.url }}" target="_blank">Download</a></td>
+      <td>{{ o.uploaded_at }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="text-muted">No offers uploaded.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+
+
+
+
+
+
+
+
+

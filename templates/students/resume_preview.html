@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-eye me-2"></i>Resume Preview</h2>
+                <div>
+                    <a href="{% url 'students:resume_builder' %}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Builder
+                    </a>
+                    <button onclick="window.print()" class="btn btn-primary me-2">
+                        <i class="fas fa-print me-1"></i>Print
+                    </button>
+                    <button onclick="downloadPDF()" class="btn btn-success">
+                        <i class="fas fa-download me-1"></i>Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resume Content -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="resume-container" id="resume-content">
+                <!-- Resume Header -->
+                <div class="resume-header text-center mb-4">
+                    <h1 class="resume-name">{{ resume.full_name|default:"Your Name" }}</h1>
+                    <div class="resume-contact">
+                        {% if resume.email %}<span class="me-3"><i class="fas fa-envelope me-1"></i>{{ resume.email }}</span>{% endif %}
+                        {% if resume.phone %}<span class="me-3"><i class="fas fa-phone me-1"></i>{{ resume.phone }}</span>{% endif %}
+                        {% if resume.city and resume.state %}<span class="me-3"><i class="fas fa-map-marker-alt me-1"></i>{{ resume.city }}, {{ resume.state }}</span>{% endif %}
+                    </div>
+                    <div class="resume-social mt-2">
+                        {% if resume.linkedin_url %}<a href="{{ resume.linkedin_url }}" target="_blank" class="me-3"><i class="fab fa-linkedin"></i> LinkedIn</a>{% endif %}
+                        {% if resume.github_url %}<a href="{{ resume.github_url }}" target="_blank" class="me-3"><i class="fab fa-github"></i> GitHub</a>{% endif %}
+                        {% if resume.portfolio_url %}<a href="{{ resume.portfolio_url }}" target="_blank" class="me-3"><i class="fas fa-globe"></i> Portfolio</a>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Professional Summary -->
+                {% if resume.professional_summary %}
+                <div class="resume-section">
+                    <h3 class="section-title">Professional Summary</h3>
+                    <p class="section-content">{{ resume.professional_summary }}</p>
+                </div>
+                {% endif %}
+
+                <!-- Career Objective -->
+                {% if resume.career_objective %}
+                <div class="resume-section">
+                    <h3 class="section-title">Career Objective</h3>
+                    <p class="section-content">{{ resume.career_objective }}</p>
+                </div>
+                {% endif %}
+
+                <!-- Education -->
+                {% if educations %}
+                <div class="resume-section">
+                    <h3 class="section-title">Education</h3>
+                    {% for education in educations %}
+                    <div class="education-item mb-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4 class="item-title">{{ education.degree }} in {{ education.field_of_study }}</h4>
+                                <p class="item-subtitle">{{ education.institution }}{% if education.location %}, {{ education.location }}{% endif %}</p>
+                                {% if education.description %}<p class="item-description">{{ education.description }}</p>{% endif %}
+                                {% if education.achievements %}<p class="item-achievements"><strong>Achievements:</strong> {{ education.achievements }}</p>{% endif %}
+                                {% if education.relevant_coursework %}<p class="item-coursework"><strong>Relevant Coursework:</strong> {{ education.relevant_coursework }}</p>{% endif %}
+                            </div>
+                            <div class="text-end">
+                                <span class="item-dates">
+                                    {{ education.start_date|date:"M Y" }} - 
+                                    {% if education.is_current %}Present{% else %}{{ education.end_date|date:"M Y" }}{% endif %}
+                                </span>
+                                {% if education.gpa %}<br><small class="text-muted">GPA: {{ education.gpa }}</small>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Work Experience -->
+                {% if work_experiences %}
+                <div class="resume-section">
+                    <h3 class="section-title">Work Experience</h3>
+                    {% for experience in work_experiences %}
+                    <div class="experience-item mb-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4 class="item-title">{{ experience.job_title }}</h4>
+                                <p class="item-subtitle">{{ experience.company_name }}{% if experience.company_location %}, {{ experience.company_location }}{% endif %}</p>
+                                <p class="item-description">{{ experience.description }}</p>
+                                {% if experience.achievements %}<p class="item-achievements"><strong>Key Achievements:</strong> {{ experience.achievements }}</p>{% endif %}
+                                {% if experience.skills_used %}<p class="item-skills"><strong>Skills Used:</strong> {{ experience.skills_used|join:", " }}</p>{% endif %}
+                            </div>
+                            <div class="text-end">
+                                <span class="item-dates">
+                                    {{ experience.start_date|date:"M Y" }} - 
+                                    {% if experience.is_current %}Present{% else %}{{ experience.end_date|date:"M Y" }}{% endif %}
+                                </span>
+                                <br><small class="text-muted">{{ experience.get_employment_type_display }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Projects -->
+                {% if projects %}
+                <div class="resume-section">
+                    <h3 class="section-title">Projects</h3>
+                    {% for project in projects %}
+                    <div class="project-item mb-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4 class="item-title">{{ project.title }}</h4>
+                                <p class="item-subtitle">{{ project.get_project_type_display }}{% if project.role %} | {{ project.role }}{% endif %}</p>
+                                <p class="item-description">{{ project.description }}</p>
+                                {% if project.achievements %}<p class="item-achievements"><strong>Achievements:</strong> {{ project.achievements }}</p>{% endif %}
+                                {% if project.technologies_used %}<p class="item-skills"><strong>Technologies:</strong> {{ project.technologies_used|join:", " }}</p>{% endif %}
+                                <div class="project-links">
+                                    {% if project.project_url %}<a href="{{ project.project_url }}" target="_blank" class="btn btn-sm btn-outline-primary me-2">Live Demo</a>{% endif %}
+                                    {% if project.github_url %}<a href="{{ project.github_url }}" target="_blank" class="btn btn-sm btn-outline-secondary me-2">GitHub</a>{% endif %}
+                                    {% if project.demo_url %}<a href="{{ project.demo_url }}" target="_blank" class="btn btn-sm btn-outline-info">Demo</a>{% endif %}
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span class="item-dates">
+                                    {{ project.start_date|date:"M Y" }} - 
+                                    {% if project.is_ongoing %}Ongoing{% else %}{{ project.end_date|date:"M Y" }}{% endif %}
+                                </span>
+                                {% if project.team_size > 1 %}<br><small class="text-muted">Team Size: {{ project.team_size }}</small>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Skills -->
+                {% if skills %}
+                <div class="resume-section">
+                    <h3 class="section-title">Skills</h3>
+                    <div class="skills-container">
+                        {% for skill in skills %}
+                        <span class="skill-badge">{{ skill.name }} ({{ skill.get_proficiency_level_display }})</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Certifications -->
+                {% if certifications %}
+                <div class="resume-section">
+                    <h3 class="section-title">Certifications</h3>
+                    {% for cert in certifications %}
+                    <div class="certification-item mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="item-title">{{ cert.name }}</h5>
+                                <p class="item-subtitle">{{ cert.issuing_organization }}</p>
+                                {% if cert.description %}<p class="item-description">{{ cert.description }}</p>{% endif %}
+                            </div>
+                            <div class="text-end">
+                                <span class="item-dates">{{ cert.issue_date|date:"M Y" }}</span>
+                                {% if cert.credential_url %}<br><a href="{{ cert.credential_url }}" target="_blank" class="btn btn-sm btn-outline-primary">Verify</a>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Achievements -->
+                {% if achievements %}
+                <div class="resume-section">
+                    <h3 class="section-title">Achievements</h3>
+                    {% for achievement in achievements %}
+                    <div class="achievement-item mb-2">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="item-title">{{ achievement.title }}</h5>
+                                <p class="item-description">{{ achievement.description }}</p>
+                                {% if achievement.organization %}<p class="item-subtitle">{{ achievement.organization }}</p>{% endif %}
+                            </div>
+                            <span class="item-dates">{{ achievement.date|date:"M Y" }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Interests -->
+                {% if resume.interests %}
+                <div class="resume-section">
+                    <h3 class="section-title">Interests</h3>
+                    <p class="section-content">{{ resume.interests }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Resume Styling */
+.resume-container {
+    background: white;
+    padding: 2rem;
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    font-family: 'Arial', sans-serif;
+    line-height: 1.6;
+}
+
+.resume-header {
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+}
+
+.resume-name {
+    color: #007bff;
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.resume-contact {
+    font-size: 1.1rem;
+    color: #666;
+}
+
+.resume-social a {
+    color: #007bff;
+    text-decoration: none;
+    font-size: 1rem;
+}
+
+.resume-social a:hover {
+    text-decoration: underline;
+}
+
+.section-title {
+    color: #007bff;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+    margin-top: 2rem;
+}
+
+.section-content {
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.item-title {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.item-subtitle {
+    color: #666;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.item-description {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 0.5rem;
+}
+
+.item-dates {
+    color: #666;
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.item-achievements, .item-skills, .item-coursework {
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+.skills-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.skill-badge {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 20px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.85rem;
+    color: #495057;
+}
+
+.project-links {
+    margin-top: 0.5rem;
+}
+
+/* Print Styles */
+@media print {
+    .container {
+        max-width: none;
+    }
+    
+    .resume-container {
+        box-shadow: none;
+        padding: 0;
+    }
+    
+    .btn {
+        display: none !important;
+    }
+    
+    .d-flex.justify-content-between.align-items-center.mb-4 {
+        display: none !important;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .resume-name {
+        font-size: 2rem;
+    }
+    
+    .resume-contact {
+        font-size: 1rem;
+    }
+    
+    .d-flex.justify-content-between {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+    
+    .text-end {
+        text-align: left !important;
+        margin-top: 0.5rem;
+    }
+}
+</style>
+
+<script>
+function downloadPDF() {
+    // This would integrate with a PDF generation library
+    alert('PDF download functionality would be implemented here with a library like jsPDF or Puppeteer');
+}
+
+// Print functionality
+function printResume() {
+    window.print();
+}
+</script>
+{% endblock %}
+
+
+
+
+

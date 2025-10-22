@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Apply to {{ company.name }} - {{ company.job_role }}</h3>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Full Name</label><input class="form-control" name="applicant_name" required></div>
+    <div class="col-md-6"><label class="form-label">Email</label><input type="email" class="form-control" name="applicant_email" required></div>
+    <div class="col-md-6"><label class="form-label">Phone Number</label><input class="form-control" name="phone_number" required></div>
+    <div class="col-md-6"><label class="form-label">Branch</label><input class="form-control" name="branch" required></div>
+    <div class="col-md-4"><label class="form-label">Year of Graduation</label><input type="number" min="1900" max="2100" class="form-control" name="graduation_year" required></div>
+    <div class="col-md-4"><label class="form-label">Gender</label><select class="form-select" name="gender" required><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+    <div class="col-12"><label class="form-label">Skills</label><textarea class="form-control" name="skills" rows="3" required placeholder="Python, SQL, Data Structures..."></textarea></div>
+    <div class="col-12"><label class="form-label">Resume (PDF)</label><input type="file" class="form-control" name="resume_file" accept="application/pdf" required></div>
+    <div class="col-12"><label class="form-label">Cover Letter (optional)</label><textarea class="form-control" name="cover_letter" rows="6" placeholder="Highlight your projects, internships, and motivation..."></textarea></div>
+  </div>
+  <button class="btn btn-primary mt-3">Submit Application</button>
+  <a class="btn btn-link mt-3" href="/students/dashboard/">Cancel</a>
+</form>
+{% endblock %}

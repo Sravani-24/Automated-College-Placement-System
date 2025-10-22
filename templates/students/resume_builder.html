@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-file-alt me-2"></i>Resume Builder</h2>
+                <div>
+                    <a href="{% url 'students:resume_edit' %}" class="btn btn-primary me-2">
+                        <i class="fas fa-edit me-1"></i>Edit Resume
+                    </a>
+                    <a href="{% url 'students:resume_preview' %}" class="btn btn-success" target="_blank">
+                        <i class="fas fa-eye me-1"></i>Preview
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Resume Sections -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Resume Sections</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Personal Information -->
+                    <div class="resume-section mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6><i class="fas fa-user me-2"></i>Personal Information</h6>
+                            <span class="badge bg-success">Complete</span>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Name:</strong> {{ resume.full_name|default:"Not set" }}</p>
+                                <p><strong>Email:</strong> {{ resume.email|default:"Not set" }}</p>
+                                <p><strong>Phone:</strong> {{ resume.phone|default:"Not set" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Location:</strong> {{ resume.city|default:"Not set" }}, {{ resume.state|default:"Not set" }}</p>
+                                <p><strong>LinkedIn:</strong> 
+                                    {% if resume.linkedin_url %}
+                                        <a href="{{ resume.linkedin_url }}" target="_blank">View Profile</a>
+                                    {% else %}
+                                        Not set
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Professional Summary -->
+                    <div class="resume-section mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6><i class="fas fa-file-text me-2"></i>Professional Summary</h6>
+                            <span class="badge {% if resume.professional_summary %}bg-success{% else %}bg-warning{% endif %}">
+                                {% if resume.professional_summary %}Complete{% else %}Incomplete{% endif %}
+                            </span>
+                        </div>
+                        <p>{{ resume.professional_summary|default:"No summary provided"|truncatewords:20 }}</p>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="resume-section mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6><i class="fas fa-graduation-cap me-2"></i>Education</h6>
+                            <div>
+                                <span class="badge bg-info me-2">{{ resume.educations.count }} entries</span>
+                                <a href="{% url 'students:add_education' %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-plus me-1"></i>Add
+                                </a>
+                            </div>
+                        </div>
+                        {% for education in resume.educations.all %}
+                        <div class="border rounded p-3 mb-2">
+                            <h6 class="mb-1">{{ education.degree }} in {{ education.field_of_study }}</h6>
+                            <p class="text-muted mb-1">{{ education.institution }}, {{ education.location }}</p>
+                            <small class="text-muted">
+                                {{ education.start_date|date:"M Y" }} - 
+                                {% if education.is_current %}Present{% else %}{{ education.end_date|date:"M Y" }}{% endif %}
+                                {% if education.gpa %} | GPA: {{ education.gpa }}{% endif %}
+                            </small>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">No education entries added yet.</p>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Work Experience -->
+                    <div class="resume-section mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6><i class="fas fa-briefcase me-2"></i>Work Experience</h6>
+                            <div>
+                                <span class="badge bg-info me-2">{{ resume.work_experiences.count }} entries</span>
+                                <a href="{% url 'students:add_experience' %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-plus me-1"></i>Add
+                                </a>
+                            </div>
+                        </div>
+                        {% for experience in resume.work_experiences.all %}
+                        <div class="border rounded p-3 mb-2">
+                            <h6 class="mb-1">{{ experience.job_title }}</h6>
+                            <p class="text-muted mb-1">{{ experience.company_name }}, {{ experience.company_location }}</p>
+                            <small class="text-muted">
+                                {{ experience.start_date|date:"M Y" }} - 
+                                {% if experience.is_current %}Present{% else %}{{ experience.end_date|date:"M Y" }}{% endif %}
+                                | {{ experience.get_employment_type_display }}
+                            </small>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">No work experience entries added yet.</p>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Projects -->
+                    <div class="resume-section mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6><i class="fas fa-project-diagram me-2"></i>Projects</h6>
+                            <div>
+                                <span class="badge bg-info me-2">{{ resume.projects.count }} entries</span>
+                                <a href="{% url 'students:add_project' %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-plus me-1"></i>Add
+                                </a>
+                            </div>
+                        </div>
+                        {% for project in resume.projects.all %}
+                        <div class="border rounded p-3 mb-2">
+                            <h6 class="mb-1">{{ project.title }}</h6>
+                            <p class="text-muted mb-1">{{ project.get_project_type_display }}</p>
+                            <p class="mb-1">{{ project.description|truncatewords:15 }}</p>
+                            <small class="text-muted">
+                                {{ project.start_date|date:"M Y" }} - 
+                                {% if project.is_ongoing %}Ongoing{% else %}{{ project.end_date|date:"M Y" }}{% endif %}
+                                {% if project.technologies_used %} | {{ project.technologies_used|join:", " }}{% endif %}
+                            </small>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">No project entries added yet.</p>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Skills -->
+                    <div class="resume-section mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6><i class="fas fa-cogs me-2"></i>Skills</h6>
+                            <div>
+                                <span class="badge bg-info me-2">{{ resume.skills.count }} entries</span>
+                                <a href="{% url 'students:add_skill' %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-plus me-1"></i>Add
+                                </a>
+                            </div>
+                        </div>
+                        {% for skill in resume.skills.all %}
+                        <span class="badge bg-light text-dark me-2 mb-2">
+                            {{ skill.name }} ({{ skill.get_proficiency_level_display }})
+                        </span>
+                        {% empty %}
+                        <p class="text-muted">No skills added yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resume Templates & Actions -->
+        <div class="col-lg-4">
+            <!-- Resume Templates -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-palette me-2"></i>Resume Templates</h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-3">Choose a template for your resume</p>
+                    {% for template in templates %}
+                    <div class="template-option mb-3 p-3 border rounded {% if resume.template.id == template.id %}border-primary bg-light{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ template.name }}</h6>
+                                <small class="text-muted">{{ template.category|title }}</small>
+                            </div>
+                            {% if resume.template.id == template.id %}
+                                <span class="badge bg-primary">Selected</span>
+                            {% else %}
+                                <form method="post" action="{% url 'students:resume_edit' %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="template" value="{{ template.id }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Select</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">No templates available.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'students:resume_edit' %}" class="btn btn-primary">
+                            <i class="fas fa-edit me-2"></i>Edit Resume Details
+                        </a>
+                        <a href="{% url 'students:resume_preview' %}" class="btn btn-success" target="_blank">
+                            <i class="fas fa-eye me-2"></i>Preview Resume
+                        </a>
+                        <a href="{% url 'students:dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resume Progress -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Resume Progress</h6>
+                </div>
+                <div class="card-body">
+                    {% with total_sections=6 %}
+                    {% with completed_sections=0 %}
+                        {% if resume.full_name and resume.email %}1{% else %}0{% endif %} +
+                        {% if resume.professional_summary %}1{% else %}0{% endif %} +
+                        {% if resume.educations.count > 0 %}1{% else %}0{% endif %} +
+                        {% if resume.work_experiences.count > 0 %}1{% else %}0{% endif %} +
+                        {% if resume.projects.count > 0 %}1{% else %}0{% endif %} +
+                        {% if resume.skills.count > 0 %}1{% else %}0{% endif %}
+                    {% endwith %}
+                    {% endwith %}
+                    
+                    <div class="progress mb-2">
+                        <div class="progress-bar" role="progressbar" style="width: 50%"></div>
+                    </div>
+                    <small class="text-muted">Complete all sections for a professional resume</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.resume-section {
+    border-left: 3px solid #007bff;
+    padding-left: 15px;
+}
+
+.template-option:hover {
+    background-color: #f8f9fa;
+    cursor: pointer;
+}
+
+.template-option.selected {
+    border-color: #007bff !important;
+    background-color: #e3f2fd !important;
+}
+</style>
+{% endblock %}
+
+
+
+
+

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Schedule Interview</h3>
+<p class="text-muted">Applicant: {{ application.student.name }} ({{ application.student.roll_no }})<br/>Company: {{ application.company.name }} - {{ application.company.job_role }}</p>
+<form method="post">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label">Date & Time</label>
+    <input type="datetime-local" name="interview_datetime" class="form-control" required />
+  </div>
+  <button class="btn btn-primary">Save</button>
+  <a class="btn btn-link" href="/applications/my-jobs/">Cancel</a>
+</form>
+{% endblock %}
+
+
+
+
+
+
+
+
+

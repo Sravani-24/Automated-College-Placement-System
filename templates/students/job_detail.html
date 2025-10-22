@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-8 mx-auto">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="card-title mb-3">{{ company.name }}</h3>
+        <dl class="row">
+          <dt class="col-sm-4">Role</dt><dd class="col-sm-8">{{ company.job_role }}</dd>
+          <dt class="col-sm-4">Package</dt><dd class="col-sm-8">{{ company.package }}</dd>
+          <dt class="col-sm-4">Drive Date</dt><dd class="col-sm-8">{{ company.drive_date }}</dd>
+          <dt class="col-sm-4">Location</dt><dd class="col-sm-8">{{ company.location|default:'-' }}</dd>
+          <dt class="col-sm-4">Eligibility</dt><dd class="col-sm-8"><div class="border rounded p-2 bg-light">{{ company.eligibility }}</div></dd>
+          <dt class="col-sm-4">Description</dt><dd class="col-sm-8"><div class="border rounded p-2 bg-light">{{ company.description|default:'-' }}</div></dd>
+          <dt class="col-sm-4">Selection Process</dt><dd class="col-sm-8"><div class="border rounded p-2 bg-light">{{ company.selection_process|default:'-' }}</div></dd>
+        </dl>
+        {% if already_applied %}
+          <span class="badge bg-secondary">Already applied</span>
+        {% else %}
+          <a class="btn btn-success" href="/students/apply/{{ company.id }}/">Apply</a>
+        {% endif %}
+        <a class="btn btn-link" href="/students/dashboard/">Back to list</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

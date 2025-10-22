@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Applications</h3>
+<table class="table table-bordered">
+  <thead><tr><th>Student</th><th>Roll No</th><th>Company</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for a in applications %}
+    <tr>
+      <td>{{ a.student.name }}</td>
+      <td>{{ a.student.roll_no }}</td>
+      <td>{{ a.company.name }}</td>
+      <td>{{ a.company.job_role }}</td>
+      <td>{{ a.get_status_display }}</td>
+      <td>
+        <a class="btn btn-sm btn-success" href="/applications/{{ a.id }}/approve/">Approve</a>
+        <a class="btn btn-sm btn-danger" href="/applications/{{ a.id }}/reject/">Reject</a>
+        <a class="btn btn-sm btn-warning" href="/applications/{{ a.id }}/schedule/">Schedule Interview</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="text-muted">No applications.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+
+
+
+
+
+
+
+
+

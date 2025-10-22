@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ assessment.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-eye"></i>
+                        {{ assessment.title }}
+                    </h3>
+                    <div class="card-tools">
+                        <a href="{% url 'assessments:edit_assessment' assessment.id %}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'assessments:assessment_analytics' assessment.id %}" class="btn btn-info btn-sm">
+                            <i class="fas fa-chart-bar"></i> Analytics
+                        </a>
+                        <a href="{% url 'executive:manage_assessments' %}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <!-- Assessment Details -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Assessment Details</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><strong>Type:</strong> {{ assessment.get_assessment_type_display }}</p>
+                                            <p><strong>Category:</strong> {{ assessment.category.name }}</p>
+                                            <p><strong>Difficulty:</strong> 
+                                                <span class="badge badge-{% if assessment.difficulty == 'easy' %}success{% elif assessment.difficulty == 'medium' %}warning{% elif assessment.difficulty == 'hard' %}danger{% else %}dark{% endif %}">
+                                                    {{ assessment.get_difficulty_display }}
+                                                </span>
+                                            </p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p><strong>Duration:</strong> {{ assessment.duration_minutes }} minutes</p>
+                                            <p><strong>Max Attempts:</strong> {{ assessment.max_attempts }}</p>
+                                            <p><strong>Passing Score:</strong> {{ assessment.passing_score }}%</p>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <p><strong>Description:</strong></p>
+                                            <p class="text-muted">{{ assessment.description }}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    {% if assessment.is_external and assessment.external_link %}
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <p><strong>External Assessment Link:</strong></p>
+                                            <a href="{{ assessment.external_link }}" target="_blank" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-external-link-alt"></i> Open External Assessment
+                                            </a>
+                                            <small class="text-muted d-block mt-1">{{ assessment.external_link }}</small>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <!-- Questions -->
+                            <div class="card mt-3">
+                                <div class="card-header">
+                                    <h5>Questions ({{ questions.count }})</h5>
+                                </div>
+                                <div class="card-body">
+                                    {% if questions %}
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Question</th>
+                                                    <th>Type</th>
+                                                    <th>Points</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for question in questions %}
+                                                <tr>
+                                                    <td>{{ question.order }}</td>
+                                                    <td>{{ question.question_text|truncatechars:50 }}</td>
+                                                    <td>
+                                                        <span class="badge badge-secondary">{{ question.get_question_type_display }}</span>
+                                                    </td>
+                                                    <td>{{ question.points }}</td>
+                                                    <td>
+                                                        {% if question.is_active %}
+                                                        <span class="badge badge-success">Active</span>
+                                                        {% else %}
+                                                        <span class="badge badge-secondary">Inactive</span>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                    <p class="text-muted">No questions added yet.</p>
+                                    <a href="#" class="btn btn-primary btn-sm" onclick="alert('Add questions functionality not implemented yet')">
+                                        <i class="fas fa-plus"></i> Add Questions
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <!-- Statistics -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Statistics</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-6">
+                                            <h4 class="text-primary">{{ total_attempts }}</h4>
+                                            <small class="text-muted">Total Attempts</small>
+                                        </div>
+                                        <div class="col-6">
+                                            <h4 class="text-success">{{ completed_attempts }}</h4>
+                                            <small class="text-muted">Completed</small>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="row text-center">
+                                        <div class="col-12">
+                                            <h4 class="text-info">{{ avg_score }}%</h4>
+                                            <small class="text-muted">Average Score</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Status -->
+                            <div class="card mt-3">
+                                <div class="card-header">
+                                    <h5>Status</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p>
+                                        <strong>Status:</strong> 
+                                        {% if assessment.is_active %}
+                                        <span class="badge badge-success">Active</span>
+                                        {% else %}
+                                        <span class="badge badge-secondary">Inactive</span>
+                                        {% endif %}
+                                    </p>
+                                    <p><strong>Created:</strong> {{ assessment.created_at|date:"M d, Y" }}</p>
+                                    <p><strong>Created By:</strong> {{ assessment.created_by.get_full_name|default:assessment.created_by.username }}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Recent Attempts -->
+                            <div class="card mt-3">
+                                <div class="card-header">
+                                    <h5>Recent Attempts</h5>
+                                </div>
+                                <div class="card-body">
+                                    {% if attempts %}
+                                    <div class="list-group list-group-flush">
+                                        {% for attempt in attempts %}
+                                        <div class="list-group-item px-0">
+                                            <div class="d-flex justify-content-between">
+                                                <span>{{ attempt.student.name }}</span>
+                                                <span class="badge badge-{% if attempt.is_passed %}success{% else %}danger{% endif %}">
+                                                    {{ attempt.percentage }}%
+                                                </span>
+                                            </div>
+                                            <small class="text-muted">{{ attempt.submitted_at|date:"M d, Y H:i" }}</small>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <p class="text-muted">No attempts yet.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

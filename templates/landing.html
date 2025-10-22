@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block messages %}{% endblock %}
+{% block content %}
+<section class="py-5 text-center">
+  <div class="container-lg">
+    <h1 class="display-5 fw-bold mb-3">College Placement System</h1>
+    <p class="lead text-muted mb-4">Manage placements, jobs, and analytics with secure role-based access.</p>
+    <a class="btn btn-lg btn-primary shadow" href="/accounts/auth/">Get Started</a>
+  </div>
+</section>
+<section class="py-4">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm"><div class="card-body">
+        <h5 class="card-title">Students</h5>
+        <p class="card-text text-muted">Browse drives, apply to jobs, and track application status.</p>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm"><div class="card-body">
+        <h5 class="card-title">Placement Admin</h5>
+        <p class="card-text text-muted">Manage companies and student applications with ease.</p>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm"><div class="card-body">
+        <h5 class="card-title">Companies</h5>
+        <p class="card-text text-muted">Post openings and review applicants quickly.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

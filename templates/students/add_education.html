@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-graduation-cap me-2"></i>Add Education</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="educationForm">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="degree" class="form-label">Degree *</label>
+                                <input type="text" class="form-control" id="degree" name="degree" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="degree_type" class="form-label">Degree Type *</label>
+                                <select class="form-select" id="degree_type" name="degree_type" required>
+                                    <option value="">Select Degree Type</option>
+                                    <option value="bachelor">Bachelor's Degree</option>
+                                    <option value="master">Master's Degree</option>
+                                    <option value="phd">PhD</option>
+                                    <option value="diploma">Diploma</option>
+                                    <option value="certificate">Certificate</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="field_of_study" class="form-label">Field of Study *</label>
+                                <input type="text" class="form-control" id="field_of_study" name="field_of_study" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="institution" class="form-label">Institution *</label>
+                                <input type="text" class="form-control" id="institution" name="institution" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="location" class="form-label">Location</label>
+                                <input type="text" class="form-control" id="location" name="location">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="gpa" class="form-label">GPA</label>
+                                <input type="number" class="form-control" id="gpa" name="gpa" step="0.01" min="0" max="10">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="percentage" class="form-label">Percentage</label>
+                                <input type="number" class="form-control" id="percentage" name="percentage" step="0.01" min="0" max="100">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="start_date" class="form-label">Start Date *</label>
+                                <input type="date" class="form-control" id="start_date" name="start_date" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="end_date" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="end_date" name="end_date">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="is_current" name="is_current">
+                                    <label class="form-check-label" for="is_current">
+                                        Currently pursuing this degree
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea class="form-control" id="description" name="description" rows="3" 
+                                          placeholder="Describe your academic achievements, relevant coursework, etc."></textarea>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="achievements" class="form-label">Achievements</label>
+                                <textarea class="form-control" id="achievements" name="achievements" rows="2" 
+                                          placeholder="List any academic achievements, awards, honors, etc."></textarea>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="relevant_coursework" class="form-label">Relevant Coursework</label>
+                                <textarea class="form-control" id="relevant_coursework" name="relevant_coursework" rows="2" 
+                                          placeholder="List relevant courses, projects, or specializations"></textarea>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'students:resume_builder' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Resume Builder
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Add Education
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('is_current').addEventListener('change', function() {
+    const endDateField = document.getElementById('end_date');
+    if (this.checked) {
+        endDateField.disabled = true;
+        endDateField.value = '';
+    } else {
+        endDateField.disabled = false;
+    }
+});
+
+document.getElementById('educationForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Education added successfully!');
+            window.location.href = "{% url 'students:resume_builder' %}";
+        } else {
+            alert('Error adding education: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error adding education. Please try again.');
+    });
+});
+</script>
+{% endblock %}
+
+
+
+
+

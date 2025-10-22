@@ -1,0 +1,16 @@
+:root {
+  --brand-shadow: 0 0.125rem 0.5rem rgba(0,0,0,.08);
+}
+
+.card { box-shadow: var(--brand-shadow); }
+.table td, .table th { vertical-align: middle; }
+.text-truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+
+
+
+
+
+
+
+

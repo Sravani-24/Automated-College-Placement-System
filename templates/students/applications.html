@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>My Applications</h3>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <select class="form-select" name="status">
+      <option value="" {% if not current_status %}selected{% endif %}>All</option>
+      <option value="applied" {% if current_status == 'applied' %}selected{% endif %}>Applied</option>
+      <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Accepted</option>
+      <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>Rejected</option>
+      <option value="interview_scheduled" {% if current_status == 'interview_scheduled' %}selected{% endif %}>Interview Scheduled</option>
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Filter</button></div>
+</form>
+<table class="table table-hover">
+  <thead><tr><th>Company</th><th>Role</th><th>Status</th><th>Interview</th><th>Applied</th></tr></thead>
+  <tbody>
+    {% for a in applications %}
+    <tr>
+      <td>{{ a.company.name }}</td>
+      <td>{{ a.company.job_role }}</td>
+      <td><span class="badge bg-info">{{ a.get_status_display }}</span></td>
+      <td>{% if a.interview_datetime %}{{ a.interview_datetime }}{% else %}-{% endif %}</td>
+      <td>{{ a.applied_at }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="text-muted">No applications.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

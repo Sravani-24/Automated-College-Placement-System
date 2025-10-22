@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Jobs</h3>
+  <a class="btn btn-primary" href="/companies/jobs/new/">New Job</a>
+</div>
+<table class="table table-striped">
+  <thead><tr><th>Name</th><th>Role</th><th>Package</th><th>Drive Date</th><th></th></tr></thead>
+  <tbody>
+    {% for j in jobs %}
+    <tr>
+      <td>{{ j.name }}</td>
+      <td>{{ j.job_role }}</td>
+      <td>{{ j.package }}</td>
+      <td>{{ j.drive_date }}</td>
+      <td><a class="btn btn-sm btn-secondary" href="/companies/jobs/{{ j.id }}/edit/">Edit</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="text-muted">No jobs.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bulk Operations{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Bulk Operations</h1>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'executive:admin_dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Students</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_students }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Total Companies</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_companies }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-building fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Total Applications</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_applications }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-file-alt fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Pending Applications</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ pending_applications }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Operations -->
+    <div class="row">
+        <!-- Mass Email Campaigns -->
+        <div class="col-xl-6 col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-envelope"></i> Mass Email Campaigns
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="operation" value="mass_email">
+                        
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">Subject</label>
+                            <input type="text" class="form-control" id="subject" name="subject" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message</label>
+                            <textarea class="form-control" id="message" name="message" rows="4" required></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="recipient_type" class="form-label">Recipients</label>
+                            <select class="form-control" id="recipient_type" name="recipient_type" required>
+                                <option value="">Select Recipients</option>
+                                <option value="students">All Students</option>
+                                <option value="companies">All Companies</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Send Mass Email
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bulk Application Processing -->
+        <div class="col-xl-6 col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-tasks"></i> Bulk Application Processing
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="operation" value="bulk_application_processing">
+                        
+                        <div class="mb-3">
+                            <label for="action" class="form-label">Action</label>
+                            <select class="form-control" id="action" name="action" required>
+                                <option value="">Select Action</option>
+                                <option value="approve">Approve All Pending</option>
+                                <option value="reject">Reject All Pending</option>
+                                <option value="schedule_interview">Schedule Interviews</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Applications</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="all_pending" name="applications" value="all">
+                                <label class="form-check-label" for="all_pending">
+                                    All Pending Applications
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-cogs"></i> Process Applications
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batch Status Updates -->
+        <div class="col-xl-6 col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-edit"></i> Batch Status Updates
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="operation" value="batch_status_updates">
+                        
+                        <div class="mb-3">
+                            <label for="update_type" class="form-label">Update Type</label>
+                            <select class="form-control" id="update_type" name="update_type" required>
+                                <option value="">Select Type</option>
+                                <option value="applications">Applications</option>
+                                <option value="students">Students</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="filter_criteria" class="form-label">Filter Criteria</label>
+                            <select class="form-control" id="filter_criteria" name="filter_criteria" required>
+                                <option value="">Select Criteria</option>
+                                <option value="pending">Pending</option>
+                                <option value="approved">Approved</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="new_status" class="form-label">New Status</label>
+                            <select class="form-control" id="new_status" name="new_status" required>
+                                <option value="">Select New Status</option>
+                                <option value="approved">Approved</option>
+                                <option value="rejected">Rejected</option>
+                                <option value="interview_scheduled">Interview Scheduled</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-info">
+                            <i class="fas fa-sync"></i> Update Status
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Data -->
+        <div class="col-xl-6 col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-download"></i> Export Data
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="operation" value="export_data">
+                        
+                        <div class="mb-3">
+                            <label for="export_type" class="form-label">Data Type</label>
+                            <select class="form-control" id="export_type" name="export_type" required>
+                                <option value="">Select Data Type</option>
+                                <option value="students">Students</option>
+                                <option value="companies">Companies</option>
+                                <option value="applications">Applications</option>
+                                <option value="assessments">Assessments</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="format" class="form-label">Format</label>
+                            <select class="form-control" id="format" name="format" required>
+                                <option value="csv">CSV</option>
+                                <option value="excel">Excel</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-file-export"></i> Export Data
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Import Data -->
+        <div class="col-xl-6 col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-upload"></i> Import Data
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <input type="hidden" name="operation" value="import_data">
+                        
+                        <div class="mb-3">
+                            <label for="import_type" class="form-label">Data Type</label>
+                            <select class="form-control" id="import_type" name="import_type" required>
+                                <option value="">Select Data Type</option>
+                                <option value="students">Students</option>
+                                <option value="companies">Companies</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="file" class="form-label">CSV File</label>
+                            <input type="file" class="form-control" id="file" name="file" accept=".csv" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-file-import"></i> Import Data
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

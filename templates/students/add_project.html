@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-project-diagram me-2"></i>Add Project</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="projectForm">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="title" class="form-label">Project Title *</label>
+                                <input type="text" class="form-control" id="title" name="title" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="project_type" class="form-label">Project Type *</label>
+                                <select class="form-select" id="project_type" name="project_type" required>
+                                    <option value="">Select Project Type</option>
+                                    <option value="academic">Academic Project</option>
+                                    <option value="personal">Personal Project</option>
+                                    <option value="professional">Professional Project</option>
+                                    <option value="open_source">Open Source</option>
+                                    <option value="hackathon">Hackathon</option>
+                                    <option value="research">Research Project</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="start_date" class="form-label">Start Date *</label>
+                                <input type="date" class="form-control" id="start_date" name="start_date" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="end_date" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="end_date" name="end_date">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="is_ongoing" name="is_ongoing">
+                                    <label class="form-check-label" for="is_ongoing">
+                                        Currently working on this project
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="description" class="form-label">Project Description *</label>
+                                <textarea class="form-control" id="description" name="description" rows="4" required
+                                          placeholder="Describe what the project does, its purpose, and key features."></textarea>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="technologies_used" class="form-label">Technologies Used</label>
+                                <input type="text" class="form-control" id="technologies_used" name="technologies_used" 
+                                       placeholder="Enter technologies separated by commas (e.g., React, Node.js, MongoDB)">
+                                <small class="form-text text-muted">Separate multiple technologies with commas</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="team_size" class="form-label">Team Size</label>
+                                <input type="number" class="form-control" id="team_size" name="team_size" min="1" value="1">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="role" class="form-label">Your Role</label>
+                                <input type="text" class="form-control" id="role" name="role" 
+                                       placeholder="e.g., Lead Developer, Frontend Developer, Full Stack Developer">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="project_url" class="form-label">Project URL</label>
+                                <input type="url" class="form-control" id="project_url" name="project_url" 
+                                       placeholder="https://yourproject.com">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="github_url" class="form-label">GitHub URL</label>
+                                <input type="url" class="form-control" id="github_url" name="github_url" 
+                                       placeholder="https://github.com/username/project">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="demo_url" class="form-label">Demo URL</label>
+                                <input type="url" class="form-control" id="demo_url" name="demo_url" 
+                                       placeholder="https://demo.yourproject.com">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="achievements" class="form-label">Key Achievements</label>
+                                <textarea class="form-control" id="achievements" name="achievements" rows="2" 
+                                          placeholder="What did you accomplish? Any metrics, improvements, or notable outcomes?"></textarea>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="challenges" class="form-label">Challenges Faced</label>
+                                <textarea class="form-control" id="challenges" name="challenges" rows="2" 
+                                          placeholder="What challenges did you overcome? How did you solve them?"></textarea>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label for="learnings" class="form-label">Key Learnings</label>
+                                <textarea class="form-control" id="learnings" name="learnings" rows="2" 
+                                          placeholder="What did you learn from this project? New skills, technologies, or insights?"></textarea>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'students:resume_builder' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Resume Builder
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Add Project
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('is_ongoing').addEventListener('change', function() {
+    const endDateField = document.getElementById('end_date');
+    if (this.checked) {
+        endDateField.disabled = true;
+        endDateField.value = '';
+    } else {
+        endDateField.disabled = false;
+    }
+});
+
+document.getElementById('projectForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Project added successfully!');
+            window.location.href = "{% url 'students:resume_builder' %}";
+        } else {
+            alert('Error adding project: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error adding project. Please try again.');
+    });
+});
+</script>
+{% endblock %}
+
+
+
+
+

@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Analytics - {{ drive.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-chart-bar"></i>
+                        Analytics: {{ drive.title }}
+                    </h3>
+                    <div class="card-tools">
+                        <a href="{% url 'schedule_management:view_drive' drive.id %}" class="btn btn-info btn-sm">
+                            <i class="fas fa-eye"></i> View Drive
+                        </a>
+                        <a href="{% url 'executive:admin_manage_drives' %}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Overview Statistics -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h4>{{ total_registrations }}</h4>
+                                            <p class="mb-0">Total Registrations</p>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="fas fa-users fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h4>{{ shortlisted_count }}</h4>
+                                            <p class="mb-0">Shortlisted</p>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="fas fa-check-circle fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h4>{{ shortlist_rate }}%</h4>
+                                            <p class="mb-0">Shortlist Rate</p>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="fas fa-percentage fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h4>{{ drive.min_cgpa }}</h4>
+                                            <p class="mb-0">Min CGPA</p>
+                                        </div>
+                                        <div class="align-self-center">
+                                            <i class="fas fa-graduation-cap fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-8">
+                            <!-- Drive Details -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Drive Information</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><strong>Company:</strong> {{ drive.company }}</p>
+                                            <p><strong>Date:</strong> {{ drive.date|date:"F d, Y" }}</p>
+                                            <p><strong>Time:</strong> {{ drive.time|time:"g:i A" }}</p>
+                                            <p><strong>Mode:</strong> 
+                                                <span class="badge badge-{% if drive.mode == 'online' %}success{% else %}primary{% endif %}">
+                                                    {{ drive.get_mode_display }}
+                                                </span>
+                                            </p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p><strong>Min CGPA:</strong> {{ drive.min_cgpa }}</p>
+                                            <p><strong>Venue/Link:</strong> 
+                                                {% if drive.mode == 'online' %}
+                                                <a href="{{ drive.venue_or_link }}" target="_blank" class="text-primary">
+                                                    <i class="fas fa-external-link-alt"></i> Join Link
+                                                </a>
+                                                {% else %}
+                                                {{ drive.venue_or_link }}
+                                                {% endif %}
+                                            </p>
+                                            <p><strong>Created:</strong> {{ drive.created_at|date:"M d, Y" }}</p>
+                                            <p><strong>Created By:</strong> {{ drive.created_by.get_full_name|default:drive.created_by.username }}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    {% if drive.eligible_departments %}
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <p><strong>Eligible Departments:</strong></p>
+                                            <div class="d-flex flex-wrap">
+                                                {% for dept in drive.departments_list %}
+                                                <span class="badge badge-info mr-1 mb-1">{{ dept }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if drive.skills %}
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <p><strong>Required Skills:</strong></p>
+                                            <p class="text-muted">{{ drive.skills }}</p>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <!-- Recent Registrations -->
+                            <div class="card mt-3">
+                                <div class="card-header">
+                                    <h5>Recent Registrations</h5>
+                                </div>
+                                <div class="card-body">
+                                    {% if recent_registrations %}
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Student</th>
+                                                    <th>Roll No</th>
+                                                    <th>Department</th>
+                                                    <th>CGPA</th>
+                                                    <th>Status</th>
+                                                    <th>Registered</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for registration in recent_registrations %}
+                                                <tr>
+                                                    <td>{{ registration.student.name }}</td>
+                                                    <td>{{ registration.student.roll_no }}</td>
+                                                    <td>{{ registration.student.dept }}</td>
+                                                    <td>{{ registration.student.cgpa }}</td>
+                                                    <td>
+                                                        {% if registration.is_shortlisted %}
+                                                        <span class="badge badge-success">Shortlisted</span>
+                                                        {% else %}
+                                                        <span class="badge badge-secondary">Registered</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>{{ registration.registered_at|date:"M d, Y H:i" }}</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                    <p class="text-muted">No registrations yet.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <!-- Drive Status -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Drive Status</h5>
+                                </div>
+                                <div class="card-body">
+                                    {% now "Y-m-d" as today %}
+                                    {% if drive.date|date:"Y-m-d" == today %}
+                                    <div class="alert alert-success">
+                                        <i class="fas fa-calendar-check"></i>
+                                        <strong>Today's Drive</strong>
+                                        <br><small>This drive is scheduled for today!</small>
+                                    </div>
+                                    {% elif drive.date|date:"Y-m-d" > today %}
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <strong>Upcoming Drive</strong>
+                                        <br><small>Scheduled for {{ drive.date|date:"F d, Y" }}</small>
+                                    </div>
+                                    {% else %}
+                                    <div class="alert alert-secondary">
+                                        <i class="fas fa-calendar-times"></i>
+                                        <strong>Completed Drive</strong>
+                                        <br><small>This drive has already taken place</small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <!-- Quick Actions -->
+                            <div class="card mt-3">
+                                <div class="card-header">
+                                    <h5>Quick Actions</h5>
+                                </div>
+                                <div class="card-body">
+                                    <a href="{% url 'schedule_management:edit_drive' drive.id %}" class="btn btn-warning btn-sm btn-block">
+                                        <i class="fas fa-edit"></i> Edit Drive
+                                    </a>
+                                    <a href="{% url 'schedule_management:view_drive' drive.id %}" class="btn btn-info btn-sm btn-block">
+                                        <i class="fas fa-eye"></i> View Details
+                                    </a>
+                                    <button type="button" class="btn btn-success btn-sm btn-block" onclick="alert('Export data functionality not implemented yet')">
+                                        <i class="fas fa-download"></i> Export Data
+                                    </button>
+                                    <button type="button" class="btn btn-primary btn-sm btn-block" onclick="alert('Notify students functionality not implemented yet')">
+                                        <i class="fas fa-bell"></i> Notify Students
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Statistics Summary -->
+                            <div class="card mt-3">
+                                <div class="card-header">
+                                    <h5>Summary</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-6">
+                                            <h6 class="text-primary">{{ total_registrations }}</h6>
+                                            <small class="text-muted">Total</small>
+                                        </div>
+                                        <div class="col-6">
+                                            <h6 class="text-success">{{ shortlisted_count }}</h6>
+                                            <small class="text-muted">Shortlisted</small>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="row text-center">
+                                        <div class="col-12">
+                                            <h6 class="text-info">{{ shortlist_rate }}%</h6>
+                                            <small class="text-muted">Success Rate</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

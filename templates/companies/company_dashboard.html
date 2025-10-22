@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Company Dashboard</h3>
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h6 class="text-muted">My Job Posts</h6>
+      <h2 class="mb-3">{{ jobs_count|default:0 }}</h2>
+      <a class="btn btn-primary me-2" href="/companies/my/jobs/">Manage My Jobs</a>
+      <a class="btn btn-success" href="/companies/my/jobs/new/">Post a Job</a>
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h6 class="text-muted">Applicants</h6>
+      <h2 class="mb-3">{{ apps_count|default:0 }}</h2>
+      <a class="btn btn-warning" href="/applications/my-jobs/">Review Applicants</a>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

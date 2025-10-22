@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Students{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Student Management</h1>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'executive:admin_dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                    <a href="{% url 'executive:admin_companies' %}" class="btn btn-success">
+                        <i class="fas fa-building"></i> Manage Companies
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Filter Students</h6>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="search" class="form-label">Search</label>
+                    <input type="text" class="form-control" id="search" name="search" 
+                           value="{{ current_filters.search }}" placeholder="Name, Roll No, or Email">
+                </div>
+                <div class="col-md-2">
+                    <label for="department" class="form-label">Department</label>
+                    <select class="form-control" id="department" name="department">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept }}" {% if current_filters.department == dept %}selected{% endif %}>
+                            {{ dept }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="gpa" class="form-label">Min GPA</label>
+                    <input type="number" class="form-control" id="gpa" name="gpa" 
+                           value="{{ current_filters.gpa }}" step="0.01" min="0" max="10" placeholder="0.00">
+                </div>
+                <div class="col-md-2">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-control" id="status" name="status">
+                        <option value="">All Status</option>
+                        <option value="placed" {% if current_filters.status == 'placed' %}selected{% endif %}>Placed</option>
+                        <option value="unplaced" {% if current_filters.status == 'unplaced' %}selected{% endif %}>Unplaced</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="fas fa-search"></i> Filter
+                    </button>
+                    <a href="{% url 'executive:admin_students' %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Students Table -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">Students List</h6>
+            <span class="badge badge-primary">{{ students.paginator.count }} students found</span>
+        </div>
+        {% if current_filters.search or current_filters.department or current_filters.gpa or current_filters.status %}
+        <div class="card-body py-2">
+            <small class="text-muted">
+                <strong>Active Filters:</strong>
+                {% if current_filters.search %}Search: "{{ current_filters.search }}"{% endif %}
+                {% if current_filters.department %} | Department: {{ current_filters.department }}{% endif %}
+                {% if current_filters.gpa %} | Min GPA: {{ current_filters.gpa }}{% endif %}
+                {% if current_filters.status %} | Status: {{ current_filters.status }}{% endif %}
+            </small>
+        </div>
+        {% endif %}
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>CGPA</th>
+                            <th>Status</th>
+                            <th>Resume</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.roll_no }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>{{ student.email }}</td>
+                            <td>{{ student.dept }}</td>
+                            <td>{{ student.cgpa }}</td>
+                            <td>
+                                <span class="badge badge-{% if student.status == 'placed' %}success{% else %}warning{% endif %}">
+                                    {{ student.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if student.resume %}
+                                    <a href="{{ student.resume.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download"></i> Download
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">No Resume</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" 
+                                            data-bs-target="#studentModal{{ student.id }}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <a href="{% url 'students:edit_student' student.id %}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">No students found matching the criteria.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if students.has_other_pages %}
+            <nav aria-label="Students pagination">
+                <ul class="pagination justify-content-center">
+                    {% if students.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.department %}&department={{ current_filters.department }}{% endif %}{% if current_filters.gpa %}&gpa={{ current_filters.gpa }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}">First</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ students.previous_page_number }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.department %}&department={{ current_filters.department }}{% endif %}{% if current_filters.gpa %}&gpa={{ current_filters.gpa }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}">Previous</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Page {{ students.number }} of {{ students.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if students.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ students.next_page_number }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.department %}&department={{ current_filters.department }}{% endif %}{% if current_filters.gpa %}&gpa={{ current_filters.gpa }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}">Next</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ students.paginator.num_pages }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.department %}&department={{ current_filters.department }}{% endif %}{% if current_filters.gpa %}&gpa={{ current_filters.gpa }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}">Last</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Student Detail Modal -->
+{% for student in students %}
+<div class="modal fade" id="studentModal{{ student.id }}" tabindex="-1" aria-labelledby="studentModalLabel{{ student.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="studentModalLabel{{ student.id }}">Student Details - {{ student.name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Basic Information</h6>
+                        <p><strong>Roll No:</strong> {{ student.roll_no }}</p>
+                        <p><strong>Name:</strong> {{ student.name }}</p>
+                        <p><strong>Email:</strong> {{ student.email }}</p>
+                        <p><strong>Department:</strong> {{ student.dept }}</p>
+                        <p><strong>CGPA:</strong> {{ student.cgpa }}</p>
+                        <p><strong>Status:</strong> 
+                            <span class="badge badge-{% if student.status == 'placed' %}success{% else %}warning{% endif %}">
+                                {{ student.get_status_display }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Resume</h6>
+                        {% if student.resume %}
+                            <p><a href="{{ student.resume.url }}" target="_blank" class="btn btn-primary">
+                                <i class="fas fa-download"></i> Download Resume
+                            </a></p>
+                        {% else %}
+                            <p class="text-muted">No resume uploaded</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a href="{% url 'students:edit_student' student.id %}" class="btn btn-primary">Edit Student</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

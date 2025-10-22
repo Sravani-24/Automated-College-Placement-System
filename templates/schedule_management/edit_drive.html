@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Drive - {{ drive.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-edit"></i>
+                        Edit Drive: {{ drive.title }}
+                    </h3>
+                    <div class="card-tools">
+                        <a href="{% url 'schedule_management:view_drive' drive.id %}" class="btn btn-info btn-sm">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a href="{% url 'executive:admin_manage_drives' %}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    <label for="title">Drive Title *</label>
+                                    <input type="text" class="form-control" id="title" name="title" value="{{ drive.title }}" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="company">Company Name *</label>
+                                    <input type="text" class="form-control" id="company" name="company" value="{{ drive.company }}" required>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="date">Date *</label>
+                                            <input type="date" class="form-control" id="date" name="date" value="{{ drive.date|date:'Y-m-d' }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="time">Time *</label>
+                                            <input type="time" class="form-control" id="time" name="time" value="{{ drive.time|time:'H:i' }}" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="mode">Mode *</label>
+                                            <select class="form-control" id="mode" name="mode" required onchange="toggleVenueField()">
+                                                {% for value, label in mode_choices %}
+                                                <option value="{{ value }}" {% if drive.mode == value %}selected{% endif %}>{{ label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="min_cgpa">Minimum CGPA *</label>
+                                            <input type="number" class="form-control" id="min_cgpa" name="min_cgpa" min="0" max="10" step="0.01" value="{{ drive.min_cgpa }}" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="venue_or_link" id="venue_label">Venue/Link *</label>
+                                    <input type="text" class="form-control" id="venue_or_link" name="venue_or_link" value="{{ drive.venue_or_link }}" required>
+                                    <small class="form-text text-muted" id="venue_help">Enter venue address for offline or meeting link for online</small>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="eligible_departments">Eligible Departments</label>
+                                    <input type="text" class="form-control" id="eligible_departments" name="eligible_departments" value="{{ drive.eligible_departments }}" placeholder="e.g., CSE, ECE, ME, CE">
+                                    <small class="form-text text-muted">Comma-separated department names</small>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="skills">Required Skills</label>
+                                    <textarea class="form-control" id="skills" name="skills" rows="3" placeholder="e.g., Python, Java, React, Machine Learning">{{ drive.skills }}</textarea>
+                                    <small class="form-text text-muted">List the skills required for this drive</small>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>Drive Info</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p><strong>Created:</strong> {{ drive.created_at|date:"M d, Y" }}</p>
+                                        <p><strong>Created By:</strong> {{ drive.created_by.get_full_name|default:drive.created_by.username }}</p>
+                                        <p><strong>Drive ID:</strong> #{{ drive.id }}</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="card mt-3">
+                                    <div class="card-header">
+                                        <h5>Quick Actions</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <a href="{% url 'schedule_management:view_drive' drive.id %}" class="btn btn-info btn-sm btn-block">
+                                            <i class="fas fa-eye"></i> Preview
+                                        </a>
+                                        <a href="{% url 'schedule_management:drive_analytics' drive.id %}" class="btn btn-primary btn-sm btn-block">
+                                            <i class="fas fa-chart-bar"></i> View Analytics
+                                        </a>
+                                        <button type="button" class="btn btn-success btn-sm btn-block" onclick="alert('Notify students functionality not implemented yet')">
+                                            <i class="fas fa-bell"></i> Notify Students
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="card mt-3">
+                                    <div class="card-header">
+                                        <h5>Warning</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="alert alert-warning">
+                                            <small>
+                                                <i class="fas fa-exclamation-triangle"></i>
+                                                Changing drive details may affect student registrations and notifications.
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Drive
+                            </button>
+                            <a href="{% url 'schedule_management:view_drive' drive.id %}" class="btn btn-info ml-2">
+                                <i class="fas fa-eye"></i> Preview
+                            </a>
+                            <a href="{% url 'executive:admin_manage_drives' %}" class="btn btn-secondary ml-2">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleVenueField() {
+    const mode = document.getElementById('mode').value;
+    const venueLabel = document.getElementById('venue_label');
+    const venueHelp = document.getElementById('venue_help');
+    
+    if (mode === 'online') {
+        venueLabel.textContent = 'Meeting Link *';
+        venueHelp.textContent = 'Enter the online meeting link (Zoom, Teams, etc.)';
+    } else {
+        venueLabel.textContent = 'Venue *';
+        venueHelp.textContent = 'Enter venue address for offline drive';
+    }
+}
+
+$(document).ready(function() {
+    // Form validation
+    $('form').on('submit', function(e) {
+        const title = $('#title').val().trim();
+        const company = $('#company').val().trim();
+        const date = $('#date').val();
+        const time = $('#time').val();
+        const venue = $('#venue_or_link').val().trim();
+        
+        if (!title) {
+            alert('Please enter a drive title.');
+            e.preventDefault();
+            return false;
+        }
+        
+        if (!company) {
+            alert('Please enter company name.');
+            e.preventDefault();
+            return false;
+        }
+        
+        if (!date) {
+            alert('Please select a date.');
+            e.preventDefault();
+            return false;
+        }
+        
+        if (!time) {
+            alert('Please select a time.');
+            e.preventDefault();
+            return false;
+        }
+        
+        if (!venue) {
+            alert('Please enter venue or meeting link.');
+            e.preventDefault();
+            return false;
+        }
+    });
+    
+    // Initialize venue field based on selected mode
+    toggleVenueField();
+});
+</script>
+{% endblock %}
+

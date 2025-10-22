@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Create Placement Drive</h3>
+<form method="post">
+  {% csrf_token %}
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Title</label><input class="form-control" name="title" required></div>
+    <div class="col-md-6"><label class="form-label">Company</label><input class="form-control" name="company" required></div>
+    <div class="col-md-3"><label class="form-label">Date</label><input type="date" class="form-control" name="date" required></div>
+    <div class="col-md-3"><label class="form-label">Time</label><input type="time" class="form-control" name="time" required></div>
+    <div class="col-md-3"><label class="form-label">Mode</label><select class="form-select" name="mode"><option value="offline">Offline</option><option value="online">Online</option></select></div>
+    <div class="col-md-3"><label class="form-label">Venue / Link</label><input class="form-control" name="venue_or_link" required></div>
+    <div class="col-md-3"><label class="form-label">Min CGPA</label><input class="form-control" type="number" step="0.01" name="min_cgpa" value="0"></div>
+    <div class="col-md-9"><label class="form-label">Eligible Departments (comma separated)</label><input class="form-control" name="eligible_departments" placeholder="CSE,ECE,ME"></div>
+    <div class="col-12"><label class="form-label">Skills (optional)</label><textarea class="form-control" name="skills" rows="3" placeholder="Python, SQL, Data Structures..."></textarea></div>
+  </div>
+  <button class="btn btn-primary mt-3">Save</button>
+  <a class="btn btn-link mt-3" href="/drives/">Cancel</a>
+</form>
+{% endblock %}
+
+
+
+
+
+
+
+
+

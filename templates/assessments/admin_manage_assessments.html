@@ -1,0 +1,341 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Assessments{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-clipboard-list"></i>
+                        Manage Assessments
+                    </h3>
+                    <div class="card-tools">
+                        <a href="{% url 'executive:create_assessment' %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus"></i> Create Assessment
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Filters -->
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <form method="get" class="form-inline">
+                                <div class="form-group mr-2">
+                                    <label for="search" class="sr-only">Search</label>
+                                    <input type="text" class="form-control" id="search" name="search" 
+                                           placeholder="Search assessments..." value="{{ current_filters.search }}">
+                                </div>
+                                <div class="form-group mr-2">
+                                    <label for="category" class="sr-only">Category</label>
+                                    <select class="form-control" id="category" name="category">
+                                        <option value="">All Categories</option>
+                                        {% for category in categories %}
+                                        <option value="{{ category.name }}" 
+                                                {% if current_filters.category == category.name %}selected{% endif %}>
+                                            {{ category.name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="form-group mr-2">
+                                    <label for="type" class="sr-only">Type</label>
+                                    <select class="form-control" id="type" name="type">
+                                        <option value="">All Types</option>
+                                        <option value="technical" {% if current_filters.type == 'technical' %}selected{% endif %}>Technical</option>
+                                        <option value="aptitude" {% if current_filters.type == 'aptitude' %}selected{% endif %}>Aptitude</option>
+                                        <option value="soft_skills" {% if current_filters.type == 'soft_skills' %}selected{% endif %}>Soft Skills</option>
+                                    </select>
+                                </div>
+                                <div class="form-group mr-2">
+                                    <label for="status" class="sr-only">Status</label>
+                                    <select class="form-control" id="status" name="status">
+                                        <option value="">All Status</option>
+                                        <option value="active" {% if current_filters.status == 'active' %}selected{% endif %}>Active</option>
+                                        <option value="inactive" {% if current_filters.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Filter
+                                </button>
+                                <a href="{% url 'executive:manage_assessments' %}" class="btn btn-secondary ml-2">
+                                    <i class="fas fa-times"></i> Clear
+                                </a>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Assessments Table -->
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <input type="checkbox" id="selectAll">
+                                    </th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Type</th>
+                                    <th>Questions</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for assessment in assessments %}
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" class="assessment-checkbox" value="{{ assessment.id }}">
+                                    </td>
+                                    <td>
+                                        <strong>{{ assessment.title }}</strong>
+                                        {% if assessment.description %}
+                                        <br><small class="text-muted">{{ assessment.description|truncatechars:50 }}</small>
+                                        {% endif %}
+                                        {% if assessment.is_external %}
+                                        <br><span class="badge badge-info"><i class="fas fa-external-link-alt"></i> External</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if assessment.category %}
+                                        <span class="badge badge-info">{{ assessment.category.name }}</span>
+                                        {% else %}
+                                        <span class="text-muted">No Category</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-secondary">{{ assessment.get_assessment_type_display }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-primary">{{ assessment.questions.count }}</span>
+                                    </td>
+                                    <td>
+                                        {% if assessment.time_limit %}
+                                        {{ assessment.time_limit }} min
+                                        {% else %}
+                                        <span class="text-muted">No limit</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if assessment.is_active %}
+                                        <span class="badge badge-success">Active</span>
+                                        {% else %}
+                                        <span class="badge badge-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ assessment.created_at|date:"M d, Y" }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'executive:view_assessment' assessment.id %}" 
+                                               class="btn btn-sm btn-outline-primary" title="View">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{% url 'executive:edit_assessment' assessment.id %}" 
+                                               class="btn btn-sm btn-outline-warning" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'executive:assessment_analytics' assessment.id %}" 
+                                               class="btn btn-sm btn-outline-info" title="Analytics">
+                                                <i class="fas fa-chart-bar"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                    onclick="toggleAssessmentStatus({{ assessment.id }}, {{ assessment.is_active|yesno:'false,true' }})"
+                                                    title="{% if assessment.is_active %}Deactivate{% else %}Activate{% endif %}">
+                                                <i class="fas fa-{% if assessment.is_active %}pause{% else %}play{% endif %}"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="9" class="text-center text-muted py-4">
+                                        <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+                                        <br>No assessments found.
+                                        <br><a href="{% url 'executive:create_assessment' %}" class="btn btn-primary mt-2">Create First Assessment</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if assessments.has_other_pages %}
+                    <nav aria-label="Assessment pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if assessments.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.category %}&category={{ current_filters.category }}{% endif %}{% if current_filters.type %}&type={{ current_filters.type }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}">First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ assessments.previous_page_number }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.category %}&category={{ current_filters.category }}{% endif %}{% if current_filters.type %}&type={{ current_filters.type }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}">Previous</a>
+                            </li>
+                            {% endif %}
+
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    Page {{ assessments.number }} of {{ assessments.paginator.num_pages }}
+                                </span>
+                            </li>
+
+                            {% if assessments.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ assessments.next_page_number }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.category %}&category={{ current_filters.category }}{% endif %}{% if current_filters.type %}&type={{ current_filters.type }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ assessments.paginator.num_pages }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.category %}&category={{ current_filters.category }}{% endif %}{% if current_filters.type %}&type={{ current_filters.type }}{% endif %}{% if current_filters.status %}&status={{ current_filters.status }}{% endif %}">Last</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bulk Actions Modal -->
+<div class="modal fade" id="bulkActionsModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Bulk Actions</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="bulkActionsForm">
+                    <div class="form-group">
+                        <label>Select Action:</label>
+                        <select class="form-control" id="bulkAction" required>
+                            <option value="">Choose an action...</option>
+                            <option value="activate">Activate Selected</option>
+                            <option value="deactivate">Deactivate Selected</option>
+                            <option value="delete">Delete Selected</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Selected Assessments: <span id="selectedCount">0</span></label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="executeBulkAction()">Execute</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Select all functionality
+    $('#selectAll').change(function() {
+        $('.assessment-checkbox').prop('checked', this.checked);
+        updateSelectedCount();
+    });
+
+    $('.assessment-checkbox').change(function() {
+        updateSelectedCount();
+        $('#selectAll').prop('checked', $('.assessment-checkbox:checked').length === $('.assessment-checkbox').length);
+    });
+
+    function updateSelectedCount() {
+        const count = $('.assessment-checkbox:checked').length;
+        $('#selectedCount').text(count);
+        
+        if (count > 0) {
+            $('#bulkActionsBtn').show();
+        } else {
+            $('#bulkActionsBtn').hide();
+        }
+    }
+
+    // Show bulk actions button
+    if ($('.assessment-checkbox:checked').length > 0) {
+        $('#bulkActionsBtn').show();
+    }
+});
+
+function toggleAssessmentStatus(assessmentId, isActive) {
+    const action = isActive ? 'deactivate' : 'activate';
+    const message = `Are you sure you want to ${action} this assessment?`;
+    
+    if (confirm(message)) {
+        // Make AJAX request to toggle status
+        $.ajax({
+            url: '{% url "executive:toggle_assessment_status" %}',
+            method: 'POST',
+            data: {
+                'assessment_id': assessmentId,
+                'csrfmiddlewaretoken': $('[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(response) {
+                if (response.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + response.message);
+                }
+            },
+            error: function() {
+                alert('An error occurred while updating the assessment status.');
+            }
+        });
+    }
+}
+
+function executeBulkAction() {
+    const selectedIds = $('.assessment-checkbox:checked').map(function() {
+        return this.value;
+    }).get();
+    
+    const action = $('#bulkAction').val();
+    
+    if (selectedIds.length === 0) {
+        alert('Please select at least one assessment.');
+        return;
+    }
+    
+    if (!action) {
+        alert('Please select an action.');
+        return;
+    }
+    
+    const message = `Are you sure you want to ${action} ${selectedIds.length} assessment(s)?`;
+    
+    if (confirm(message)) {
+        // Make AJAX request for bulk action
+        $.ajax({
+            url: '{% url "executive:bulk_assessment_action" %}',
+            method: 'POST',
+            data: {
+                'action': action,
+                'assessment_ids': selectedIds.join(','),
+                'csrfmiddlewaretoken': $('[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(response) {
+                if (response.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + response.message);
+                }
+            },
+            error: function() {
+                alert('An error occurred while executing the bulk action.');
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

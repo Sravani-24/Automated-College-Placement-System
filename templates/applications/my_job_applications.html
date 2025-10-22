@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Applications to My Jobs</h3>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <select class="form-select" name="status">
+      <option value="" {% if not current_status %}selected{% endif %}>All</option>
+      <option value="applied" {% if current_status == 'applied' %}selected{% endif %}>Applied</option>
+      <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Accepted</option>
+      <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>Rejected</option>
+      <option value="interview_scheduled" {% if current_status == 'interview_scheduled' %}selected{% endif %}>Interview Scheduled</option>
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Filter</button></div>
+</form>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Student</th><th>Roll</th><th>Email</th><th>Company</th><th>Role</th><th>Status</th><th>Interview</th><th>Applied</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for a in applications %}
+    <tr>
+      <td>{{ a.student.name }}</td>
+      <td>{{ a.student.roll_no }}</td>
+      <td>{{ a.student.email }}</td>
+      <td>{{ a.company.name }}</td>
+      <td>{{ a.company.job_role }}</td>
+      <td>{{ a.get_status_display }}</td>
+      <td>{% if a.interview_datetime %}{{ a.interview_datetime }}{% else %}-{% endif %}</td>
+      <td>{{ a.applied_at }}</td>
+      <td>
+        <a class="btn btn-sm btn-success {% if a.status != 'applied' %}disabled{% endif %}" href="/applications/my/{{ a.id }}/approve/">Accept</a>
+        <a class="btn btn-sm btn-danger {% if a.status != 'applied' %}disabled{% endif %}" href="/applications/my/{{ a.id }}/reject/">Reject</a>
+        <a class="btn btn-sm btn-warning {% if a.status != 'applied' %}disabled{% endif %}" href="/applications/my/{{ a.id }}/schedule/">Schedule Interview</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="9" class="text-muted">No applications.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
