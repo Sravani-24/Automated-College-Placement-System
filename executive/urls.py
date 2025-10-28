@@ -20,6 +20,7 @@ urlpatterns = [
     path('api/data/', views.get_analytics_data, name='analytics_data'),
     path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
     path('admin/students/', views.admin_students, name='admin_students'),
+    path('admin/students/create/', views.create_student_admin, name='create_student'),
     path('admin/companies/', views.admin_companies, name='admin_companies'),
     path('admin/companies/<int:company_id>/mark-completed/', views.mark_company_completed, name='mark_company_completed'),
     path('admin/companies/<int:company_id>/delete/', views.delete_company, name='delete_company'),

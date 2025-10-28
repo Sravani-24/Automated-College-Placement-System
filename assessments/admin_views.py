@@ -168,16 +168,25 @@ def handle_mass_email(request):
             return redirect('executive:bulk_operations')
         
         # Get recipients
+        recipient_emails = []
         if recipient_type == 'students':
-            recipients = Student.objects.filter(id__in=recipient_ids)
-            recipient_emails = [s.email for s in recipients]
+            qs = Student.objects.all()
+            if recipient_ids:
+                qs = qs.filter(id__in=recipient_ids)
+            recipient_emails = [s.email for s in qs if getattr(s, 'email', None)]
         elif recipient_type == 'companies':
-            recipients = Company.objects.filter(id__in=recipient_ids)
-            recipient_emails = [c.posted_by.email for c in recipients if c.posted_by]
+            qs = Company.objects.all()
+            if recipient_ids:
+                qs = qs.filter(id__in=recipient_ids)
+            # Use the user associated with the company posting account if available
+            recipient_emails = [c.posted_by.email for c in qs if getattr(c, 'posted_by', None) and getattr(c.posted_by, 'email', None)]
         else:
             messages.error(request, "Invalid recipient type.")
             return redirect('executive:bulk_operations')
         
+        # Deduplicate and filter blank emails
+        recipient_emails = sorted({e.strip() for e in recipient_emails if e and '@' in e})
+
         # Send emails
         try:
             send_mail(
@@ -188,7 +197,7 @@ def handle_mass_email(request):
                 fail_silently=False,
             )
             
-            messages.success(request, f"Mass email sent to {len(recipient_emails)} recipients.")
+            messages.success(request, f"Mass email sent to {len(recipient_emails)} recipient(s).")
             
         except Exception as e:
             messages.error(request, f"Error sending emails: {str(e)}")
@@ -471,7 +480,16 @@ def create_assessment(request):
         except Exception as e:
             messages.error(request, f"Error creating assessment: {str(e)}")
     
-    categories = AssessmentCategory.objects.filter(is_active=True)
+    # Ensure there are categories to choose from; seed defaults if empty
+    categories_qs = AssessmentCategory.objects.filter(is_active=True)
+    if not categories_qs.exists():
+        default_names = [
+            'Aptitude', 'Technical', 'Coding', 'Soft Skills', 'Mock Interview'
+        ]
+        for name in default_names:
+            AssessmentCategory.objects.get_or_create(name=name, defaults={"is_active": True})
+        categories_qs = AssessmentCategory.objects.filter(is_active=True)
+    categories = categories_qs
     context = {
         'categories': categories,
         'assessment_types': Assessment.ASSESSMENT_TYPES,

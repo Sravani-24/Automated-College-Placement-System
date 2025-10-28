@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from datetime import datetime, timedelta
 from students.models import Student
+from django.contrib.auth.models import User, Group
 from companies.models import Company
 from applications.models import Application
 from interviews.models import Interview
@@ -290,6 +291,65 @@ def admin_students(request):
     }
     
     return render(request, 'executive/admin_students.html', context)
+
+
+@login_required
+def create_student_admin(request):
+    """Create a new student (Placement Admin only) with default password 1234"""
+    # Permission: superuser or placement_admin group
+    user_groups = set(request.user.groups.values_list("name", flat=True))
+    if not (request.user.is_superuser or "placement_admin" in user_groups):
+        messages.error(request, "You don't have permission to access this page.")
+        return redirect('accounts:auth_options')
+
+    if request.method == 'POST':
+        name = (request.POST.get('name') or '').strip()
+        username = (request.POST.get('username') or '').strip()
+        email = (request.POST.get('email') or '').strip()
+        roll_no = (request.POST.get('roll_no') or '').strip()
+        dept = (request.POST.get('dept') or '').strip()
+        cgpa_str = (request.POST.get('cgpa') or '').strip()
+
+        # Basic validation
+        if not all([name, username, email, roll_no, dept, cgpa_str]):
+            messages.error(request, "All fields are required.")
+            return redirect('executive:create_student')
+
+        try:
+            cgpa = float(cgpa_str)
+        except ValueError:
+            messages.error(request, "CGPA must be a number.")
+            return redirect('executive:create_student')
+
+        # Create or update user
+        user, _ = User.objects.get_or_create(username=username, defaults={'email': email})
+        user.email = email
+        user.is_active = True
+        user.set_password('1234')
+        user.save()
+
+        # Ensure student group
+        group, _ = Group.objects.get_or_create(name='student')
+        user.groups.add(group)
+
+        # Create Student profile
+        student, created = Student.objects.get_or_create(
+            user=user,
+            defaults={'name': name, 'roll_no': roll_no, 'email': email, 'dept': dept, 'cgpa': cgpa}
+        )
+        if not created:
+            # Update existing profile if user existed
+            student.name = name
+            student.roll_no = roll_no
+            student.email = email
+            student.dept = dept
+            student.cgpa = cgpa
+            student.save()
+
+        messages.success(request, f"Student '{student.name}' created with default password 1234.")
+        return redirect('executive:admin_students')
+
+    return render(request, 'executive/create_student.html')
 
 
 @login_required
